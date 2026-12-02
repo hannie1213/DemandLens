@@ -1,0 +1,77 @@
+# Product-centric category assignment for the multi-category store.
+#
+# In December 2019 the store re-organised its category IDs: IDs were reused with
+# different meanings and the category_code names attached to post-December IDs
+# are unreliable. Instead of linking old and new category IDs, every product is
+# given one "home" category from the pre-reorganisation months, and all of that
+# product's events are counted under its home for the whole period.
+# See docs/data_processing_product_home.md.
+
+raw:
+  dir: data/raw/multi_store
+  url_pattern: https://data.rees46.com/datasets/marketplace/{month}.csv.gz
+  file_pattern: '{month}.csv.gz'
+  chunksize: 2000000
+
+months:
+  home: [2019-Oct, 2019-Nov]                 # months that define product homes and names
+  forecast: [2019-Oct, 2019-Nov, 2019-Dec, 2020-Jan, 2020-Feb]
+
+interim_dir: data/interim/product_home       # per-month product-level aggregates (git-ignored)
+
+new_products:
+  # A product first seen after the home months inherits a home only when one
+  # home holds at least this share of the known-product events in the
+  # post-December category it appears in. Otherwise its events are dropped.
+  min_home_share: 0.8
+  sensitivity: [0.7, 0.8, 0.9]               # thresholds compared in threshold_sensitivity.csv
+
+eligibility:
+  start: '2019-10-01'
+  end: '2020-02-29'                          # pre-COVID window (152 days)
+  dev_start: '2019-10-01'
+  dev_end: '2019-10-31'
+  min_dev_purchases: 7                       # at least 7 purchases in October
+  require_every_day: true
+  # Exclude categories whose estimated post-December purchases lost to dropped
+  # new products exceed this share (null = no exclusion).
+  max_dropped_share: 0.2
+
+split:
+  seed: 42
+  held_out_fraction: 0.3                     # share of eligible categories never used for training
+  # g10 / g20 = the M3 selected categories (config/config.yaml,
+  # m3.sources.multi_store.variants), intersected with the eligible set.
+
+outputs:
+  daily: data/processed/daily_product_home_2019Oct-2020Feb.csv
+  category_names: data/processed/category_names.csv
+  website_categories: data/processed/categories_for_website.csv
+  split: config/category_split_product_home.json
+  reports_dir: reports/tables/product_home
+
+modelling:
+  lookbacks: [7, 14, 28]
+  horizon_days: 7
+  cv_origins_start: '2019-11-30'
+  cv_origins_end: '2020-01-18'
+  test_origins: ['2020-02-01', '2020-02-08', '2020-02-15', '2020-02-22']
+  n_jobs: 8
+  model_path: models/final_model.joblib
+
+# Robustness check: the same protocol on the original, unmodified Oct-Nov 2019 table
+# (run_models.py --profile two_month). Only 61 days, so lookback 28 is dropped and the
+# test weeks (16-30 Nov) contain a site outage and the largest promotion of the period.
+robustness_two_month:
+  daily: data/processed/daily_all_categories.csv
+  split: config/category_split_two_month.json
+  lookbacks: [7, 14]
+  cv_origins_start: '2019-10-26'
+  cv_origins_end: '2019-11-09'
+  test_origins: ['2019-11-16', '2019-11-23']
+  eligibility:
+    start: '2019-10-01'
+    end: '2019-11-30'
+    dev_start: '2019-10-01'
+    dev_end: '2019-10-31'
+    min_dev_purchases: 7

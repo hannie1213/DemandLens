@@ -1,0 +1,4 @@
+min_home_share,post_purchases,post_inherited_pct,post_dropped_pct,eligible_categories,same_eligible_as_main
+0.7,3197343,0.0581,0.0054,436,False
+0.8,3197343,0.0565,0.007,427,True
+0.9,3197343,0.0544,0.009,418,False

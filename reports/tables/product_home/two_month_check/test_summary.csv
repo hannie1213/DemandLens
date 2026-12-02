@@ -1,0 +1,15 @@
+lookback,model,target,events,params,n_seen,mae_seen,imp_A_seen,wape_seen,med_cat_imp_A_seen,share_beat_A_seen,n_held,mae_held,imp_A_held,wape_held,med_cat_imp_A_held,share_beat_A_held,selected_on_product_home
+7,baseline_A,-,none,{},656,271.6845,0.0000,0.4019,0.0000,0.0000,280,142.2143,0.0000,0.5701,0.0000,0.0000,False
+7,baseline_B,-,none,{},656,271.6845,0.0000,0.4019,0.0000,0.0000,280,142.2143,0.0000,0.5701,0.0000,0.0000,False
+7,tree,relative,input,"{""max_depth"": 5, ""min_samples_leaf"": 10}",656,274.2962,-0.0096,0.4058,-0.0111,0.0701,280,143.8433,-0.0115,0.5766,-0.0102,0.1214,True
+14,ada,relative,input,"{""learning_rate"": 0.05, ""max_depth"": 3, ""n_estimators"": 100}",656,268.9939,0.0099,0.3979,0.0131,0.8293,280,140.6483,0.0110,0.5638,0.0136,0.8429,False
+14,baseline_A,-,none,{},656,271.6845,0.0000,0.4019,0.0000,0.0000,280,142.2143,0.0000,0.5701,0.0000,0.0000,False
+14,baseline_B,-,none,{},656,298.0404,-0.0970,0.4409,0.0000,0.4817,280,148.9964,-0.0477,0.5973,-0.0143,0.4357,False
+14,cat,delta,input,"{""depth"": 4, ""iterations"": 300, ""learning_rate"": 0.05}",656,306.6699,-0.1288,0.4536,-0.1042,0.2409,280,155.9622,-0.0967,0.6252,-0.0867,0.1786,False
+14,knn,relative,input,"{""n_neighbors"": 5, ""weights"": ""distance""}",656,289.0323,-0.0639,0.4276,-0.1084,0.3415,280,164.1936,-0.1546,0.6582,-0.1190,0.2929,False
+14,lgbm,relative,input,"{""colsample_bytree"": 0.8, ""learning_rate"": 0.05, ""min_child_samples"": 20, ""n_estimators"": 300, ""num_leaves"": 15, ""subsample"": 0.8, ""subsample_freq"": 1}",656,240.5715,0.1145,0.3559,0.1635,0.8079,280,125.3613,0.1185,0.5025,0.1555,0.8286,False
+14,linear,logratio,input,{},656,198.6542,0.2688,0.2939,0.2932,0.8537,280,101.7847,0.2843,0.4080,0.2945,0.8857,False
+14,rf,delta,input,"{""max_depth"": null, ""max_features"": 1.0, ""min_samples_leaf"": 2, ""n_estimators"": 200}",656,307.5258,-0.1319,0.4549,0.0327,0.5671,280,157.5633,-0.1079,0.6316,0.0385,0.5214,False
+14,svr,logratio,input,"{""C"": 1.0, ""epsilon"": 0.1, ""gamma"": ""scale""}",656,268.4073,0.0121,0.3970,0.0865,0.7957,280,138.2237,0.0281,0.5541,0.0603,0.7571,False
+14,tree,logratio,input,"{""max_depth"": 5, ""min_samples_leaf"": 5}",656,299.8422,-0.1036,0.4435,0.0693,0.6860,280,139.3014,0.0205,0.5584,0.0667,0.7143,False
+14,xgb,relative,input,"{""colsample_bytree"": 0.8, ""learning_rate"": 0.05, ""max_depth"": 4, ""min_child_weight"": 5, ""n_estimators"": 300, ""subsample"": 0.8}",656,312.1104,-0.1488,0.4617,0.1235,0.7957,280,131.6697,0.0741,0.5278,0.1321,0.8643,False

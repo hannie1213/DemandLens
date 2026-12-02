@@ -1,0 +1,428 @@
+category_id,display_name,category_code,top_brands,purchase_share,split,has_name
+2053013555631882655,Smartphone (electronics),electronics.smartphone,"samsung, apple, xiaomi",0.465436,g20,True
+2053013554658804075,Headphone (electronics),electronics.audio.headphone,"apple, xiaomi, samsung",0.049749,g20,True
+2053013553559896355,"Unnamed category 896355 (brands: cordiant, nokian, triangle)",,"cordiant, nokian, triangle",0.034946,g20,False
+2053013554415534427,Tv (electronics) #4427,electronics.video.tv,"samsung, lg, artel",0.031196,g20,True
+2053013558920217191,Notebook (computers) #7191,computers.notebook,"lenovo, acer, asus",0.020610,g20,True
+2053013553341792533,Clocks (electronics) #2533,electronics.clocks,"apple, samsung, xiaomi",0.019546,g20,True
+2053013563810775923,Washer (appliances),appliances.kitchen.washer,"samsung, lg, indesit",0.017774,g20,True
+2053013565983425517,Vacuum (appliances) #5517,appliances.environment.vacuum,"samsung, bosch, xiaomi",0.016831,g20,True
+2053013563651392361,"Unnamed category 392361 (brands: lucente, sokolov, efremov)",,"lucente, sokolov, efremov",0.013874,g20,False
+2053013563693335403,"Unnamed category 335403 (brands: lucente, sokolov, delta)",,"lucente, sokolov, delta",0.011059,seen,False
+2053013553853497655,"Unnamed category 497655 (brands: montale, versace, lanvin)",,"montale, versace, lanvin",0.010755,seen,False
+2053013553375346967,"Unnamed category 346967 (brands: xiaomi, samsung, huawei)",,"xiaomi, samsung, huawei",0.010055,g20,False
+2053013563173241677,"Unnamed category 241677 (brands: rowenta, philips, vitek)",,"rowenta, philips, vitek",0.009193,g20,False
+2053013563584283495,"Unnamed category 283495 (brands: lucente, sokolov, trollbeads)",,"lucente, sokolov, trollbeads",0.009025,seen,False
+2053013563911439225,Refrigerators (appliances) #9225,appliances.kitchen.refrigerators,"indesit, lg, samsung",0.008607,g20,True
+2053013561579406073,Clocks (electronics) #6073,electronics.clocks,"casio, tissot, orient",0.007675,seen,True
+2172371436436455782,Tablet (electronics) #5782,electronics.tablet,"samsung, apple, lenovo",0.007581,seen,True
+2053013561218695907,"Unnamed category 695907 (brands: sony, microsoft, nintendo)",,"sony, microsoft, nintendo",0.006803,held_out,False
+2053013556168753601,"Unnamed category 753601 (brands: stels, force, aeroforce)",,"stels, force, aeroforce",0.006610,seen,False
+2053013563970159485,"Unnamed category 159485 (brands: artel, dauscher, bosch)",,"artel, dauscher, bosch",0.005419,held_out,False
+2053013554776244595,Microwave (appliances),appliances.kitchen.microwave,"samsung, arg, lg",0.005173,seen,True
+2053013553970938175,Player (auto),auto.accessories.player,"pioneer, kenwood, jvc",0.004568,held_out,True
+2053013555262783879,Blender (appliances),appliances.kitchen.blender,"braun, redmond, vitek",0.004291,held_out,True
+2053013555573162395,Telephone (electronics) #2395,electronics.telephone,"nokia, texet, bq",0.004282,seen,True
+2053013566176363511,Iron (appliances),appliances.iron,"tefal, philips, braun",0.004260,seen,True
+2053013553945772349,Subwoofer (electronics),electronics.audio.subwoofer,"pioneer, kicx, pride",0.004109,seen,True
+2053013554834964853,Kettle (appliances) #4853,appliances.kitchen.kettle,"redmond, dauscher, tefal",0.003625,held_out,True
+2053013564003713919,Oven (appliances),appliances.kitchen.oven,"asel, artel, bosch",0.003611,held_out,True
+2053013563835941749,Refrigerators (appliances) #1749,appliances.kitchen.refrigerators,"atlant, indesit, haier",0.003575,held_out,True
+2053013553484398879,"Unnamed category 398879 (brands: bars, bosch, genesis)",,"bars, bosch, genesis",0.003265,held_out,False
+2053013560346280633,Carriage (kids),kids.carriage,"belecoo, wingoffly, babytime",0.002995,held_out,True
+2152167773222993940,"Unnamed category 993940 (brands: vega, merelani, dinastia)",,"vega, merelani, dinastia",0.002867,seen,False
+2053013555321504139,Meat grinder (appliances),appliances.kitchen.meat_grinder,"moulinex, bosch, dauscher",0.002861,seen,True
+2053013552326770905,Water heater (appliances),appliances.environment.water_heater,"ariston, aqua, thermex",0.002807,seen,True
+2053013566100866035,Sewing machine (appliances),appliances.sewing_machine,"janome, chayka, jaguar",0.002782,seen,True
+2053013557024391671,"Unnamed category 391671 (brands: lider, bts, sv)",,"lider, bts, sv",0.002710,seen,False
+2053013563550729061,"Unnamed category 729061 (brands: lucente, vega, jade)",,"lucente, vega, jade",0.002565,seen,False
+2053013560899928785,Videoregister (auto),auto.accessories.videoregister,"sho-me, neoline, ibox",0.002505,seen,True
+2053013556311359947,Drill (construction) #9947,construction.tools.drill,"bosch, dewalt, crown",0.002391,seen,True
+2053013558458843721,"Unnamed category 843721 (brands: xiaomi, samsung, remax)",,"xiaomi, samsung, remax",0.002273,held_out,False
+2053013555355058573,"Unnamed category 058573 (brands: redmond, polaris, dauscher)",,"redmond, polaris, dauscher",0.002261,seen,False
+2053013552385491165,"Unnamed category 491165 (brands: polaris, vitek, timberk)",,"polaris, vitek, timberk",0.002218,seen,False
+2053013561277416167,"Unnamed category 416167 (brands: sony, ea, ubisoft)",,"sony, ea, ubisoft",0.002216,seen,False
+2053013552293216471,Air heater (appliances),appliances.environment.air_heater,"oasis, ballu, electrolux",0.002169,held_out,True
+2053013560807654091,Alarm (auto),auto.accessories.alarm,"starline, pandora, tomahawk",0.002165,held_out,True
+2053013556462354899,"Unnamed category 354899 (brands: omron, gamma, bwell)",,"omron, gamma, bwell",0.001987,seen,False
+2053013562837697343,"Unnamed category 697343 (brands: ast, eksmo, popurri)",,"ast, eksmo, popurri",0.001885,seen,False
+2053013558190408249,"Unnamed category 408249 (brands: tefal, rondell, granhel)",,"tefal, rondell, granhel",0.001873,seen,False
+2053013565639492569,Shoes (apparel) #2569,apparel.shoes,"respect, baden, rieker",0.001848,held_out,True
+2053013565069067197,Keds (apparel) #7197,apparel.shoes.keds,"nike, strobbs, respect",0.001799,held_out,True
+2053013555069845885,Mixer (appliances),appliances.kitchen.mixer,"kitfort, elenberg, vitek",0.001763,seen,True
+2053013561092866779,Desktop (computers) #6779,computers.desktop,"pulser, acer, lenovo",0.001759,held_out,True
+2053013553031414015,Monitor (computers),computers.peripherals.monitor,"acer, samsung, hp",0.001759,held_out,True
+2053013557133443581,Cabinet (furniture) #3581,furniture.living_room.cabinet,"brw, sv, bts",0.001743,seen,True
+2053013554625249641,"Unnamed category 249641 (brands: jbl, sven, sony)",,"jbl, sven, sony",0.001701,seen,False
+2053013554524586339,"Unnamed category 586339 (brands: lg, sony, panasonic)",,"lg, sony, panasonic",0.001694,seen,False
+2053013553526341921,"Unnamed category 341921 (brands: skad, trebl, kipardo)",,"skad, trebl, kipardo",0.001685,seen,False
+2053013554222596431,Hdd (computers),computers.components.hdd,"kingston, samsung, transcend",0.001674,held_out,True
+2053013552955916539,Printer (computers) #6539,computers.peripherals.printer,"epson, hp, canon",0.001664,held_out,True
+2053013558249128509,"Unnamed category 128509 (brands: tefal, granhel, rondell)",,"tefal, granhel, rondell",0.001627,seen,False
+2053013557166998015,"Unnamed category 998015 (brands: vegas, askona, swisshome)",,"vegas, askona, swisshome",0.001590,seen,False
+2053013565228450757,Shoes (apparel) #0757,apparel.shoes,"respect, rieker, baden",0.001586,held_out,True
+2053013562946749253,Scales (appliances) #9253,appliances.personal.scales,"xiaomi, elenberg, scarlett",0.001504,seen,True
+2053013557192163841,Bed (furniture) #3841,furniture.bedroom.bed,"sv, brw, bts",0.001484,held_out,True
+2053013554247762257,Videocards (computers),computers.components.videocards,"gigabyte, palit, msi",0.001445,seen,True
+2053013563097744201,Hair cutter (appliances),appliances.personal.hair_cutter,"philips, braun, elenberg",0.001420,seen,True
+2053013552888807671,Mouse (computers) #7671,computers.peripherals.mouse,"logitech, defender, steelseries",0.001401,seen,True
+2053013560555995845,"Unnamed category 995845 (brands: canon, nikon, sony)",,"canon, nikon, sony",0.001312,seen,False
+2053013559473865347,"Unnamed category 865347 (brands: nika, pikate, galaxy)",,"nika, pikate, galaxy",0.001299,held_out,False
+2053013563877884791,Hob (appliances),appliances.kitchen.hob,"bosch, gefest, hansa",0.001291,seen,True
+2053013564918072245,"Unnamed category 072245 (brands: karat, kartal, balta)",,"karat, kartal, balta",0.001285,held_out,False
+2053013559792632471,Sofa (furniture),furniture.living_room.sofa,"rals, asm, komfort-s",0.001261,held_out,True
+2053013560287560373,"Unnamed category 560373 (brands: rivertoys, adil, buggy)",,"rivertoys, adil, buggy",0.001260,seen,False
+2053013556487520725,Chair (furniture) #0725,furniture.kitchen.chair,"selby, peg-perego, lorelli",0.001260,held_out,True
+2053013552259662037,"Unnamed category 662037 (brands: navien, hubert, bosch)",,"navien, hubert, bosch",0.001255,seen,False
+2053013563743667055,Hood (appliances),appliances.kitchen.hood,"bosch, turbo, hansa",0.001253,seen,True
+2127425436764865054,Welding (construction),construction.tools.welding,"magnetta, eurolux, fubag",0.001235,seen,True
+2053013559868129947,Desktop (computers) #9947,computers.desktop,"zeta, dxracer, aerocool",0.001226,seen,True
+2053013553199186187,"Unnamed category 186187 (brands: edufun, hasbro, poopsie)",,"edufun, hasbro, poopsie",0.001209,held_out,False
+2053013557670314521,Acoustic (electronics) #4521,electronics.audio.acoustic,"yamaha, fender, stagg",0.001166,held_out,True
+2053013563139687243,"Unnamed category 687243 (brands: philips, braun, panasonic)",,"philips, braun, panasonic",0.001148,held_out,False
+2053013558525952589,"Unnamed category 952589 (brands: samsung, apple, a-case)",,"samsung, apple, a-case",0.001148,seen,False
+2053013552821698803,"Unnamed category 698803 (brands: tp-link, d-link, xiaomi)",,"tp-link, d-link, xiaomi",0.001102,seen,False
+2053013566142809077,Generator (construction) #9077,construction.tools.generator,"tefal, karcher, philips",0.001102,seen,True
+2053013554751078769,Grill (appliances) #8769,appliances.kitchen.grill,"tefal, delonghi, maxwell",0.001048,seen,True
+2053013565782098913,Shoes (apparel) #8913,apparel.shoes,"respect, rieker, baden",0.001045,seen,True
+2053013554994348409,"Unnamed category 348409 (brands: redmond, maxwell, saturn)",,"redmond, maxwell, saturn",0.001021,seen,False
+2053013559733912211,"Unnamed category 912211 (brands: bts, brw, imperial)",,"bts, brw, imperial",0.001012,seen,False
+2053013553056579841,Printer (computers) #9841,computers.peripherals.printer,"hp, epson, canon",0.001012,seen,True
+2053013556277805513,"Unnamed category 805513 (brands: crown, bosch, dewalt)",,"crown, bosch, dewalt",0.001006,seen,False
+2053013562778977083,"Unnamed category 977083 (brands: samga, samo, blackberry)",,"samga, samo, blackberry",0.000983,seen,False
+2053013556344914381,Diapers (kids),kids.fmcg.diapers,"huggies, pampers, merries",0.000981,seen,True
+2053013562812531517,"Unnamed category 531517 (brands: brkpress, eksmo, ast)",,"brkpress, eksmo, ast",0.000980,held_out,False
+2053013561159975647,"Unnamed category 975647 (brands: sony, defender, x-game)",,"sony, defender, x-game",0.000978,held_out,False
+2053013564641248165,"Unnamed category 248165 (brands: hygge, housefit, sportelite)",,"hygge, housefit, sportelite",0.000972,seen,False
+2053013552913973497,Keyboard (computers),computers.peripherals.keyboard,"defender, kingston, logitech",0.000968,seen,True
+2053013552863641845,"Unnamed category 641845 (brands: transcend, apacer, toshiba)",,"transcend, apacer, toshiba",0.000959,seen,False
+2053013554566529381,Desktop (computers) #9381,computers.desktop,"microlab, sven, defender",0.000949,held_out,True
+2053013556202308035,Saw (construction) #8035,construction.tools.saw,"huter, stihl, eurolux",0.000928,seen,True
+2053013555464110485,Bed (furniture) #0485,furniture.bedroom.bed,"incanto, chicco, lorelli",0.000922,seen,True
+2116907525176557699,Bicycle (sport) #7699,sport.bicycle,"phoenix, axis, giant",0.000921,seen,True
+2053013553090134275,Toys (kids) #4275,kids.toys,"chicco, grow-with-me, x-game",0.000901,held_out,True
+2053013554189041997,Memory (computers),computers.components.memory,"kingston, geil, hyperx",0.000884,seen,True
+2053013556252639687,Drill (construction) #9687,construction.tools.drill,"bosch, alteco, crown",0.000876,held_out,True
+2053013561554240247,"Unnamed category 240247 (brands: matrol, erbis, blackbox)",,"matrol, erbis, blackbox",0.000867,seen,False
+2053013564741911467,"Unnamed category 911467 (brands: tuka, dds, silapro)",,"tuka, dds, silapro",0.000850,seen,False
+2053013552662315243,"Unnamed category 315243 (brands: transcend, kingston, samsung)",,"transcend, kingston, samsung",0.000846,seen,False
+2053013560144954031,"Unnamed category 954031 (brands: karcher, bosch, huter)",,"karcher, bosch, huter",0.000844,held_out,False
+2053013558031024687,"Unnamed category 024687 (brands: luminarc, dobrusskijfarforovyjzavod, carlsbad)",,"luminarc, dobrusskijfarforovyjzavod, carlsbad",0.000830,held_out,False
+2062461754293617058,"Unnamed category 617058 (brands: carfashion, cantra, cobra)",,"carfashion, cantra, cobra",0.000817,seen,False
+2053013566033757167,Ironing board (appliances),appliances.ironing_board,"nika, perilla, philips",0.000814,held_out,True
+2053013563944993659,Dishwasher (appliances),appliances.kitchen.dishwasher,"bosch, hansa, beko",0.000813,seen,True
+2053013553165631753,"Unnamed category 631753 (brands: lego, bauer, ausini)",,"lego, bauer, ausini",0.000809,held_out,False
+2053013563517174627,"Unnamed category 174627 (brands: lucente, sokolov, aquamarine)",,"lucente, sokolov, aquamarine",0.000806,seen,False
+2053013558945383017,Bag (accessories) #3017,accessories.bag,"xiaomi, hp, lenovo",0.000781,held_out,True
+2053013555287949705,"Unnamed category 949705 (brands: bosch, kenwood, vitek)",,"bosch, kenwood, vitek",0.000770,seen,False
+2053013555220840837,Juicer (appliances),appliances.kitchen.juicer,"bosch, scarlett, elenberg",0.000742,seen,True
+2053013555816432043,Skates (kids) #2043,kids.skates,"xiaomi, kugoo, maomaoku",0.000729,seen,True
+2053013556227473861,Saw (construction) #3861,construction.tools.saw,"crown, bosch, makita",0.000728,seen,True
+2053013558223962683,"Unnamed category 962683 (brands: rondell, dauscher, berghoff)",,"rondell, dauscher, berghoff",0.000721,held_out,False
+2053013552351936731,Air conditioner (appliances),appliances.environment.air_conditioner,"gree, elenberg, almacom",0.000716,seen,True
+2053013555095011711,Coffee machine (appliances),appliances.kitchen.coffee_machine,"delonghi, polaris, maxwell",0.000711,seen,True
+2053013557603205653,Piano (electronics),electronics.audio.music_tools.piano,"yamaha, cortland, casio",0.000692,seen,True
+2053013552788144369,"Unnamed category 144369 (brands: kingston, transcend, apacer)",,"kingston, transcend, apacer",0.000683,seen,False
+2053013566209917945,Bag (accessories) #7945,accessories.bag,"karya, baden, respect",0.000679,seen,True
+2053013558752445019,"Unnamed category 445019 (brands: dermacol, missha, bourjois)",,"dermacol, missha, bourjois",0.000679,seen,False
+2053013563424899933,"Unnamed category 899933 (brands: sokolov, vega, alkor)",,"sokolov, vega, alkor",0.000655,seen,False
+2053013553140465927,Toys (kids) #5927,kids.toys,"bestoy, fancy, gulliver",0.000651,g20,True
+2053013554474254687,Microphone (electronics),electronics.audio.microphone,"trust, shure, ritmix",0.000649,seen,True
+2053013562913194819,"Unnamed category 194819 (brands: philips, braun, panasonic)",,"philips, braun, panasonic",0.000635,seen,False
+2053013555531219353,Telephone (electronics) #9353,electronics.telephone,"panasonic, texet, philips",0.000634,seen,True
+2053013561956893455,"Unnamed category 893455 (brands: arua, wenge, perina)",,"arua, wenge, perina",0.000608,held_out,False
+2053013565941482475,Massager (appliances) #2475,appliances.personal.massager,"gezatone, bradex, masstone",0.000607,seen,True
+2053013559104766575,"Unnamed category 766575 (brands: nutrilon, nestogen, kabrita)",,"nutrilon, nestogen, kabrita",0.000601,seen,False
+2053013558895051365,"Unnamed category 051365 (brands: vichy, missha, bioderma)",,"vichy, missha, bioderma",0.000600,seen,False
+2053013566344134657,"Unnamed category 134657 (brands: mutant, beyond, dymatize)",,"mutant, beyond, dymatize",0.000600,seen,False
+2053013560866374351,Radar (auto),auto.accessories.radar,"ibox, neoline, sho-me",0.000582,seen,True
+2061717937420501730,"Unnamed category 501730 (brands: hubert, akvafor, xiaomi)",,"hubert, akvafor, xiaomi",0.000576,seen,False
+2053013560530830019,Video (electronics),electronics.camera.video,"gopro, sony, sjcam",0.000565,seen,True
+2053013564599305123,Trainer (sport) #5123,sport.trainer,"housefit, domyos, sportelite",0.000562,seen,True
+2053013554960793975,Toster (appliances) #3975,appliances.kitchen.toster,"bosch, philips, vitek",0.000552,seen,True
+2053013566478352393,"Unnamed category 352393 (brands: mutant, beyond, maxler)",,"mutant, beyond, maxler",0.000549,seen,False
+2053013553224352013,Dolls (kids),kids.dolls,"llorens, simba, barbie",0.000544,held_out,True
+2053013558131687989,"Unnamed category 687989 (brands: kukmara, grillver, vinzer)",,"kukmara, grillver, vinzer",0.000541,held_out,False
+2053013553912217915,"Unnamed category 217915 (brands: kicx, pride, pioneer)",,"kicx, pride, pioneer",0.000538,seen,False
+2053013554121933129,Cpu (computers),computers.components.cpu,"intel, amd, hpe",0.000538,seen,True
+2053013552469377249,"Unnamed category 377249 (brands: mart, brateck, deluxe)",,"mart, brateck, deluxe",0.000525,seen,False
+2053013562292437791,Tonometer (medicine),medicine.tools.tonometer,"omron, gamma, csmedica",0.000512,seen,True
+2053013560312726199,Chair (furniture) #6199,furniture.living_room.chair,"lorelli, joie, bambola",0.000512,held_out,True
+2053013558316237377,Table (furniture) #7377,furniture.kitchen.table,"bts, domini, mebelswow-rn",0.000511,held_out,True
+2084217994270999025,"Unnamed category 999025 (brands: x-game, airwheel, xiaomi)",,"x-game, airwheel, xiaomi",0.000507,seen,False
+2053013566067311601,"Unnamed category 311601 (brands: janome, jaguar, bernina)",,"janome, jaguar, bernina",0.000504,held_out,False
+2085718636156158307,"Unnamed category 158307 (brands: brw, sv, satura)",,"brw, sv, satura",0.000501,seen,False
+2053013552427434207,"Unnamed category 434207 (brands: xiaomi, rombica, apple)",,"xiaomi, rombica, apple",0.000500,seen,False
+2053013557066334713,"Unnamed category 334713 (brands: brw, sv, bts)",,"brw, sv, bts",0.000490,seen,False
+2053013559901684381,Chair (furniture) #4381,furniture.kitchen.chair,"zeta, domini, barneo",0.000486,seen,True
+2053013566243472379,Wallet (accessories),accessories.wallet,"karya, petek, picard",0.000474,g20,True
+2053013554155487563,Motherboard (computers),computers.components.motherboard,"gigabyte, asus, asrock",0.000467,seen,True
+2053013566453186567,"Unnamed category 186567 (brands: maxler, natrol, now)",,"maxler, natrol, now",0.000461,seen,False
+2090228401527849663,"Unnamed category 849663 (brands: apple, xiaomi, powerplant)",,"apple, xiaomi, powerplant",0.000460,held_out,False
+2053013553316626707,Ebooks (computers),computers.ebooks,"pocketbook, amazon, ritmix",0.000459,g20,True
+2053013563391345499,"Unnamed category 345499 (brands: oral-b, philips, xiaomi)",,"oral-b, philips, xiaomi",0.000456,held_out,False
+2053013562611204913,"Unnamed category 204913 (brands: machaon, clever, rosmen)",,"machaon, clever, rosmen",0.000450,seen,False
+2053013554071601477,"Unnamed category 601477 (brands: aerocool, thermaltake, delux)",,"aerocool, thermaltake, delux",0.000447,seen,False
+2053013553257906447,Toys (kids) #6447,kids.toys,"rastar, hb, silverlit",0.000445,seen,True
+2053013558156853815,"Unnamed category 853815 (brands: rondell, bergner, berghoff)",,"rondell, bergner, berghoff",0.000441,seen,False
+2053013555036291451,Scales (appliances) #1451,appliances.personal.scales,"scarlett, elenberg, polaris",0.000439,g20,True
+2053013554004492609,Cooler (computers) #2609,computers.components.cooler,"deepcool, id-cooling, thermaltake",0.000436,seen,True
+2053013558492398155,"Unnamed category 398155 (brands: xiaomi, hoco, axper)",,"xiaomi, hoco, axper",0.000431,held_out,False
+2164367422893589471,"Unnamed category 589471 (brands: shell, bardahl, mobil)",,"shell, bardahl, mobil",0.000430,seen,False
+2134905044833666047,Compressor (auto) #6047,auto.accessories.compressor,"denzel, magnetta, fubag",0.000411,held_out,True
+2053013554096767303,Power supply (computers),computers.components.power_supply,"aerocool, thermaltake, cougar",0.000410,seen,True
+2053013559515808389,"Unnamed category 808389 (brands: bauer, ccm, botas)",,"bauer, ccm, botas",0.000406,held_out,False
+2053013557569651219,"Unnamed category 651219 (brands: flight, veston, grape)",,"flight, veston, grape",0.000400,seen,False
+2053013556110033341,"Unnamed category 033341 (brands: bosch, dewalt, makita)",,"bosch, dewalt, makita",0.000387,g20,False
+2096280601366626625,"Unnamed category 626625 (brands: sparta, stels, matrix)",,"sparta, stels, matrix",0.000382,seen,False
+2053013556579795419,"Unnamed category 795419 (brands: bertoni, chicco, alis)",,"bertoni, chicco, alis",0.000378,seen,False
+2053013561243861733,"Unnamed category 861733 (brands: sony, remax, dji)",,"sony, remax, dji",0.000374,seen,False
+2053013561453576945,"Unnamed category 576945 (brands: xiaomi, roncato, delsey)",,"xiaomi, roncato, delsey",0.000368,seen,False
+2053013563718501229,Cooler (computers) #1229,computers.components.cooler,"almacom, midea, ecocool",0.000348,held_out,True
+2053013553283072273,"Unnamed category 072273 (brands: hasbro, magellan, stiga)",,"hasbro, magellan, stiga",0.000347,seen,False
+2053013558727279193,"Unnamed category 279193 (brands: viviennesabo, pupa, bourjois)",,"viviennesabo, pupa, bourjois",0.000342,seen,False
+2053013557343158789,Faucet (construction),construction.components.faucet,"decoroom, lemark, grohe",0.000342,g20,True
+2053013552695869677,Tablet (electronics) #9677,electronics.tablet,"wacom, huion, xp-pen",0.000341,seen,True
+2116907519078040377,Shoes (apparel) #0377,apparel.shoes,"salamander, nexpero, legre",0.000333,seen,True
+2053013562082722579,"Unnamed category 722579 (brands: deluxe, xiaomi, line)",,"deluxe, xiaomi, line",0.000329,seen,False
+2053013552989470973,"Unnamed category 470973 (brands: svc, volta, rucelf)",,"svc, volta, rucelf",0.000329,seen,False
+2053013566411243525,"Unnamed category 243525 (brands: bsn, mutant, maxler)",,"bsn, mutant, maxler",0.000316,held_out,False
+2100064858975240628,Table (furniture) #0628,furniture.kitchen.table,"ersport, genau, fengnix",0.000313,seen,True
+2053013557544485393,"Unnamed category 485393 (brands: yamaha, kurzweil, casio)",,"yamaha, kurzweil, casio",0.000312,seen,False
+2053013554499420513,Acoustic (electronics) #0513,electronics.audio.acoustic,"sony, lg, samsung",0.000310,seen,True
+2165087460176953468,Compressor (auto) #3468,auto.accessories.compressor,"chameleon, xiaomi, alca",0.000296,held_out,True
+2053013563215184719,"Unnamed category 184719 (brands: kirkland, kativa, kerastase)",,"kirkland, kativa, kerastase",0.000294,held_out,False
+2053013560086233771,Pump (construction),construction.tools.pump,"magnetta, leo, pedrollo",0.000291,held_out,True
+2095518921321874323,Cabinet (furniture) #4323,furniture.living_room.cabinet,"sv, brw, satura",0.000287,seen,True
+2061717948493463814,"Unnamed category 463814 (brands: toro, emsa, xiaomi)",,"toro, emsa, xiaomi",0.000286,seen,False
+2053013555413778833,"Unnamed category 778833 (brands: polini, pituso, mibb)",,"polini, pituso, mibb",0.000280,seen,False
+2053013564674802599,Trainer (sport) #2599,sport.trainer,"housefit, sportelite, fitlux",0.000274,seen,True
+2127425440925614628,"Unnamed category 614628 (brands: bosch, matrix, dwt)",,"bosch, matrix, dwt",0.000273,seen,False
+2053013561185141473,"Unnamed category 141473 (brands: dji, syma, fly)",,"dji, syma, fly",0.000273,held_out,False
+2053013560178508465,Generator (construction) #8465,construction.tools.generator,"huter, magnetta, eurolux",0.000269,held_out,True
+2053013559675191951,"Unnamed category 191951 (brands: mart, brw, elenberg)",,"mart, brw, elenberg",0.000269,seen,False
+2055156924273394455,"Unnamed category 394455 (brands: kolibri, rush, riviera)",,"kolibri, rush, riviera",0.000268,held_out,False
+2134904835026190593,"Unnamed category 190593 (brands: nika, bars, zimakrasavica)",,"nika, bars, zimakrasavica",0.000253,seen,False
+2053013566562238479,"Unnamed category 238479 (brands: elysium, wallberry, bravo)",,"elysium, wallberry, bravo",0.000249,seen,False
+2053013554449088861,"Unnamed category 088861 (brands: irbis, elari, andeks)",,"irbis, elari, andeks",0.000249,seen,False
+2053013558785999453,"Unnamed category 999453 (brands: gracecole, cellio, drjart)",,"gracecole, cellio, drjart",0.000248,held_out,False
+2053013554692358509,"Unnamed category 358509 (brands: redmond, kelli, maxwell)",,"redmond, kelli, maxwell",0.000248,seen,False
+2053013553115300101,"Unnamed category 300101 (brands: silverlit, welly, bruder)",,"silverlit, welly, bruder",0.000247,seen,False
+2053013558836331105,"Unnamed category 331105 (brands: elizavecca, glamglow, purederm)",,"elizavecca, glamglow, purederm",0.000243,seen,False
+2053013561126421213,Unnamed category 421213 (brands: sony),,sony,0.000241,seen,False
+2053013558433677895,Table (furniture) #7895,furniture.kitchen.table,"brw, sv, imperial",0.000236,held_out,True
+2053013558282682943,"Unnamed category 682943 (brands: ikea, ostamebel)",,"ikea, ostamebel",0.000236,seen,False
+2096280538292683405,Kettle (appliances) #3405,appliances.kitchen.kettle,"rondell, dauscher, vinzer",0.000234,seen,True
+2053013552637149417,Mouse (computers) #9417,computers.peripherals.mouse,"x-game, hyperx, lenovo",0.000234,seen,True
+2053013561780732677,Pillow (furniture),furniture.bedroom.pillow,"belashoff, vegas, ikea",0.000233,seen,True
+2053013560220451507,"Unnamed category 451507 (brands: chicco, pituso, beisier)",,"chicco, pituso, beisier",0.000230,seen,False
+2053013566377689091,"Unnamed category 689091 (brands: beyond, maxler, biotech)",,"beyond, maxler, biotech",0.000227,seen,False
+2053013564154708873,"Unnamed category 708873 (brands: cartier, ray-ban, machete)",,"cartier, ray-ban, machete",0.000225,seen,False
+2071490004441367490,"Unnamed category 367490 (brands: nutrex, mutant, s.a.n.)",,"nutrex, mutant, s.a.n.",0.000222,seen,False
+2078957452669223168,"Unnamed category 223168 (brands: pupa, ga-de, smashbox)",,"pupa, ga-de, smashbox",0.000218,seen,False
+2079713978300236035,"Unnamed category 236035 (brands: romana, appollo, rokids)",,"romana, appollo, rokids",0.000216,seen,False
+2090971680783466556,"Unnamed category 466556 (brands: garrett, fisher, noktamakro)",,"garrett, fisher, noktamakro",0.000216,seen,False
+2053013560497275585,Photo (electronics),electronics.camera.photo,"canon, sony, nikon",0.000208,seen,True
+2053013563307459413,"Unnamed category 459413 (brands: kerasys, gkhair, wonderlab)",,"kerasys, gkhair, wonderlab",0.000207,seen,False
+2053013554591695207,Acoustic (electronics) #5207,electronics.audio.acoustic,"yamaha, sony, peavey",0.000206,held_out,True
+2053013561847841545,Blanket (furniture),furniture.bedroom.blanket,"alvitek, ikea, belashoff",0.000205,held_out,True
+2053013557452210699,"Unnamed category 210699 (brands: erlit, radaway, triton)",,"erlit, radaway, triton",0.000203,seen,False
+2053013555120177537,Steam cooker (appliances),appliances.kitchen.steam_cooker,"tefal, polaris, braun",0.000202,seen,True
+2053013555438944659,"Unnamed category 944659 (brands: caramelia, plitex, rosetta)",,"caramelia, plitex, rosetta",0.000195,seen,False
+2053013555178897795,"Unnamed category 897795 (brands: redmond, panasonic, moulinex)",,"redmond, panasonic, moulinex",0.000187,held_out,False
+2053013565362668491,Keds (apparel) #8491,apparel.shoes.keds,"nike, adidas, etor",0.000185,g20,True
+2059484599414685885,"Unnamed category 685885 (brands: onlitop, domyos, casada)",,"onlitop, domyos, casada",0.000182,held_out,False
+2109094148110811752,Notebook (computers) #1752,computers.notebook,"deepcool, trust, crown",0.000180,seen,True
+2053013554725912943,Coffee grinder (appliances),appliances.kitchen.coffee_grinder,"vitek, redmond, delonghi",0.000179,held_out,True
+2095518906859913319,"Unnamed category 913319 (brands: bosch, makita, crown)",,"bosch, makita, crown",0.000177,seen,False
+2078957452635668734,"Unnamed category 668734 (brands: coty, pupa, gosh)",,"coty, pupa, gosh",0.000176,held_out,False
+2059484387635888645,"Unnamed category 888645 (brands: daisy, sunmi, ikkm)",,"daisy, sunmi, ikkm",0.000176,held_out,False
+2053013557418656265,Toilet (furniture),furniture.bathroom.toilet,"santeri, rosa, cersanit",0.000172,seen,True
+2053013558802776671,"Unnamed category 776671 (brands: bioderma, drjart, vichy)",,"bioderma, drjart, vichy",0.000172,seen,False
+2106075725441269865,"Unnamed category 269865 (brands: xiaomi, hausmann, rozenbal)",,"xiaomi, hausmann, rozenbal",0.000170,seen,False
+2053013558618227283,"Unnamed category 227283 (brands: pupa, gosh, bourjois)",,"pupa, gosh, bourjois",0.000169,seen,False
+2053013558861496931,"Unnamed category 496931 (brands: babor, elizavecca, vichy)",,"babor, elizavecca, vichy",0.000169,held_out,False
+2053013559985570467,Cultivator (country_yard),country_yard.cultivator,"huter, hyundai, viking",0.000166,held_out,True
+2053013560413389501,Unnamed category 389501 (brands: fujifilm),,fujifilm,0.000162,held_out,False
+2100065069302809284,"Unnamed category 809284 (brands: keter, fivestars, cifyurm)",,"keter, fivestars, cifyurm",0.000162,held_out,False
+2053013561327747819,"Unnamed category 747819 (brands: coleman, holiday, norfin)",,"coleman, holiday, norfin",0.000162,seen,False
+2053013560463721151,"Unnamed category 721151 (brands: continent, manfrotto, weifeng)",,"continent, manfrotto, weifeng",0.000159,seen,False
+2099306010899383229,"Unnamed category 383229 (brands: crown, bosch, alteco)",,"crown, bosch, alteco",0.000158,seen,False
+2089490106086851034,"Unnamed category 851034 (brands: artmusical, murager, musicroom)",,"artmusical, murager, musicroom",0.000153,seen,False
+2127425375913902544,"Unnamed category 902544 (brands: laston, zubr, ansmann)",,"laston, zubr, ansmann",0.000152,seen,False
+2139150089359196199,Bag (accessories) #6199,accessories.bag,"stanley, stayer, dewalt",0.000152,held_out,True
+2053013552737812719,Cartrige (stationery) #2719,stationery.cartrige,"hp, epson, canon",0.000147,held_out,True
+2102307650380235197,"Unnamed category 235197 (brands: pt-group, lux, broomer)",,"pt-group, lux, broomer",0.000146,seen,False
+2053013558391734853,Desktop (computers) #4853,computers.desktop,"sv, dxracer, deluxe",0.000145,held_out,True
+2104564977229628393,"Unnamed category 628393 (brands: lux, pt-group, atlant)",,"lux, pt-group, atlant",0.000142,seen,False
+2116907504691576833,"Unnamed category 576833 (brands: silverlit, rastar, hasbro)",,"silverlit, rastar, hasbro",0.000140,g20,False
+2053013555380224399,"Unnamed category 224399 (brands: sv, brw, nika)",,"sv, brw, nika",0.000139,held_out,False
+2135658542386905834,"Unnamed category 905834 (brands: tomfarr, fila, weekend)",,"tomfarr, fila, weekend",0.000139,seen,False
+2053013558349791811,"Unnamed category 791811 (brands: sv, bts, brw)",,"sv, bts, brw",0.000139,seen,False
+2053013561814287111,"Unnamed category 287111 (brands: vladi, neposeda, alvitek)",,"vladi, neposeda, alvitek",0.000136,held_out,False
+2053013563450065759,"Unnamed category 065759 (brands: lucente, trollbeads, rosato)",,"lucente, trollbeads, rosato",0.000135,held_out,False
+2146660887002349890,Dress (apparel),apparel.dress,"conceptclub, tomfarr, annaanna",0.000135,seen,True
+2053013563483620193,"Unnamed category 620193 (brands: sokolov, efremov, vega)",,"sokolov, efremov, vega",0.000131,seen,False
+2090228413959766319,"Unnamed category 766319 (brands: brw, sv, mebelgrad)",,"brw, sv, mebelgrad",0.000129,held_out,False
+2075210504652981138,"Unnamed category 981138 (brands: mersco, x-game, leefitness)",,"mersco, x-game, leefitness",0.000123,held_out,False
+2127425434894205468,Painting (construction),construction.tools.painting,"bosch, stels, wagner",0.000123,seen,True
+2061717948468297988,"Unnamed category 297988 (brands: tramontina, victorinox, gerber)",,"tramontina, victorinox, gerber",0.000123,seen,False
+2070747673266226092,"Unnamed category 226092 (brands: pyrex, gipfel, tefal)",,"pyrex, gipfel, tefal",0.000123,seen,False
+2088750507198775704,"Unnamed category 775704 (brands: defender, huntkey, xiaomi)",,"defender, huntkey, xiaomi",0.000122,seen,False
+2084218014168776941,"Unnamed category 776941 (brands: qiangchi, romana, keter)",,"qiangchi, romana, keter",0.000121,seen,False
+2055156895844401457,"Unnamed category 401457 (brands: pasabahce, rcr, luminarc)",,"pasabahce, rcr, luminarc",0.000121,seen,False
+2053013564968403895,"Unnamed category 403895 (brands: brw, kontinent, ikea)",,"brw, kontinent, ikea",0.000119,held_out,False
+2084962304016777941,Costume (apparel),apparel.costume,"daneildesch, glasman",0.000116,seen,True
+2053013557645148695,"Unnamed category 148695 (brands: cort, squier, fender)",,"cort, squier, fender",0.000115,seen,False
+2053013556521075159,"Unnamed category 075159 (brands: chicco, philips, momert)",,"chicco, philips, momert",0.000114,seen,False
+2053013559767466645,"Unnamed category 466645 (brands: sv, bts, brw)",,"sv, bts, brw",0.000110,held_out,False
+2127425439776375330,"Unnamed category 375330 (brands: bosch, leica, condtrol)",,"bosch, leica, condtrol",0.000109,held_out,False
+2053013563366179673,"Unnamed category 179673 (brands: jetpik, aquapick, waterpik)",,"jetpik, aquapick, waterpik",0.000107,held_out,False
+2053013557225718275,"Unnamed category 718275 (brands: gran-stone, smeg, omoikiri)",,"gran-stone, smeg, omoikiri",0.000105,seen,False
+2086471240800797129,Trousers (apparel),apparel.trousers,"jordan, nike, daneildesch",0.000103,seen,True
+2053013560010736293,"Unnamed category 736293 (brands: huter, carver, neva)",,"huter, carver, neva",0.000103,seen,False
+2053013552570040549,Projector (electronics),electronics.video.projector,"epson, viewsonic, byintek",0.000099,seen,True
+2089490116119625748,"Unnamed category 625748 (brands: blenderbottle, s.a.n., syntrax)",,"blenderbottle, s.a.n., syntrax",0.000098,seen,False
+2134905044766557181,Vacuum (appliances) #7181,appliances.environment.vacuum,"bosch, karcher, kolner",0.000098,seen,True
+2134905045613805589,"Unnamed category 805589 (brands: marcomenti, glasman)",,"marcomenti, glasman",0.000097,held_out,False
+2125175529001713727,"Unnamed category 713727 (brands: einhell, battipav, stayer)",,"einhell, battipav, stayer",0.000097,seen,False
+2053013562753811257,"Unnamed category 811257 (brands: lem, muqaba, ast)",,"lem, muqaba, ast",0.000093,seen,False
+2053013559842964121,Chair (furniture) #4121,furniture.living_room.chair,"komfort-s, ikea, chairman",0.000092,held_out,True
+2053013561352913645,"Unnamed category 913645 (brands: ferrino, bestway, xiaomi)",,"ferrino, bestway, xiaomi",0.000091,held_out,False
+2055156924466332447,"Unnamed category 332447 (brands: shimano, zemex, dam)",,"shimano, zemex, dam",0.000090,seen,False
+2053013562359546659,"Unnamed category 546659 (brands: acuvue, alcon, dox)",,"acuvue, alcon, dox",0.000089,held_out,False
+2059484599339188409,"Unnamed category 188409 (brands: housefit, hp, fitlux)",,"housefit, hp, fitlux",0.000088,seen,False
+2053013553887052089,"Unnamed category 052089 (brands: sulu, profiko, visage)",,"sulu, profiko, visage",0.000088,held_out,False
+2053013561059312345,Tablet (electronics) #2345,electronics.tablet,"apple, acer, lenovo",0.000088,seen,True
+2146660887094624580,Jeans (apparel),apparel.jeans,"conceptclub, noppies, weekend",0.000085,seen,True
+2053013563248739153,"Unnamed category 739153 (brands: gkhair, tsubaki, keune)",,"gkhair, tsubaki, keune",0.000084,held_out,False
+2053013562560873263,"Unnamed category 873263 (brands: machaon, aruna, devar)",,"machaon, aruna, devar",0.000084,seen,False
+2059484601444729123,"Unnamed category 729123 (brands: peda, racer, honda)",,"peda, racer, honda",0.000083,seen,False
+2053013560841208525,"Unnamed category 208525 (brands: navitel, garmin, prestigio)",,"navitel, garmin, prestigio",0.000083,seen,False
+2134905045102100487,Table (furniture) #0487,furniture.kitchen.table,"kettler, stiga, startline",0.000082,seen,True
+2070005009256284935,"Unnamed category 284935 (brands: intex, bestway, romana)",,"intex, bestway, romana",0.000082,seen,False
+2079713971606127501,"Unnamed category 127501 (brands: gosh, pupa, smashbox)",,"gosh, pupa, smashbox",0.000081,held_out,False
+2055156924315337497,"Unnamed category 337497 (brands: deeper, garmin, humminbird)",,"deeper, garmin, humminbird",0.000079,seen,False
+2053013552603594983,Tv (electronics) #4983,electronics.video.tv,"sony, lg, samsung",0.000078,seen,True
+2053013563768832881,"Unnamed category 832881 (brands: bosch, electrolux, midea)",,"bosch, electrolux, midea",0.000078,seen,False
+2053013558668558935,"Unnamed category 558935 (brands: pupa, smashbox, ardell)",,"pupa, smashbox, ardell",0.000076,seen,False
+2053013565916316649,Massager (appliances) #6649,appliances.personal.massager,"vitek, maxwell, polaris",0.000075,seen,True
+2053013557477376525,Bath (furniture),furniture.bathroom.bath,"triton, cersanit, domani-spa",0.000075,seen,True
+2053013562149831447,Light (furniture),furniture.universal.light,"lidonet, mantra, preciosa",0.000075,seen,True
+2053013552502931683,Camera (computers),computers.peripherals.camera,"logitech, defender, ritmix",0.000073,seen,True
+2053013557099889147,Bed (furniture) #9147,furniture.bedroom.bed,"brw, sv, bts",0.000073,seen,True
+2053013561604571899,"Unnamed category 571899 (brands: internedoors, lesozavod, light)",,"internedoors, lesozavod, light",0.000073,seen,False
+2141229835995840847,"Unnamed category 840847 (brands: bosch, makita, patriot)",,"bosch, makita, patriot",0.000072,seen,False
+2059484602216481097,"Unnamed category 481097 (brands: mercury, motorguide, powertec)",,"mercury, motorguide, powertec",0.000072,seen,False
+2053013565748544479,Shoes (apparel) #4479,apparel.shoes,"respect, rieker, baden",0.000071,held_out,True
+2053013560623104713,Parktronic (auto),auto.accessories.parktronic,"parkmaster, erisson, pioneer",0.000071,seen,True
+2135658542781170420,Shoes (apparel) #0420,apparel.shoes,"kapika, pablosky, garvalin",0.000071,held_out,True
+2086471239416676686,"Unnamed category 676686 (brands: greenway, travellight, coleman)",,"greenway, travellight, coleman",0.000068,seen,False
+2053013559708746385,"Unnamed category 746385 (brands: sv, brw, lubimyjdom)",,"sv, brw, lubimyjdom",0.000068,seen,False
+2127425432411177496,"Unnamed category 177496 (brands: serebro, pnb, cnd)",,"serebro, pnb, cnd",0.000068,seen,False
+2080463777567867259,"Unnamed category 867259 (brands: pupa, gosh, art-visage)",,"pupa, gosh, art-visage",0.000067,held_out,False
+2090971686529663114,Vacuum (appliances) #3114,appliances.environment.vacuum,"bosch, airline, autovirazh",0.000067,seen,True
+2053013566587404305,"Unnamed category 404305 (brands: shimano, okuma, daiwa)",,"shimano, okuma, daiwa",0.000067,seen,False
+2125931803410694331,"Unnamed category 694331 (brands: weekend, tomfarr, persona)",,"weekend, tomfarr, persona",0.000066,seen,False
+2110937189394154243,"Unnamed category 154243 (brands: levenhuk, canon, celestron)",,"levenhuk, canon, celestron",0.000066,held_out,False
+2084962291626803333,"Unnamed category 803333 (brands: finish, pupa, topface)",,"finish, pupa, topface",0.000065,seen,False
+2053013559641637517,"Unnamed category 637517 (brands: asm, pinskdrev, trevi)",,"asm, pinskdrev, trevi",0.000065,seen,False
+2055156924407612189,Bag (accessories) #2189,accessories.bag,"flambeau, salmo, prologic",0.000065,held_out,True
+2103807459595387724,"Unnamed category 387724 (brands: collistar, garnier, vichy)",,"collistar, garnier, vichy",0.000065,held_out,False
+2100064855133258156,Shoes (apparel) #8156,apparel.shoes,"genau, ersport, onhillsport",0.000065,seen,True
+2053013557510930959,"Unnamed category 930959 (brands: marshall, fender, peavey)",,"marshall, fender, peavey",0.000065,seen,False
+2136935916512478049,Kettle (appliances) #8049,appliances.kitchen.kettle,"apollo, taller, hangzhoujindingimportexportcoltd",0.000064,held_out,True
+2102305967893905931,"Unnamed category 905931 (brands: sony, ritmix, fiio)",,"sony, ritmix, fiio",0.000063,seen,False
+2079713983761220055,"Unnamed category 220055 (brands: bestway, intex, smartrike)",,"bestway, intex, smartrike",0.000063,held_out,False
+2053013562393101093,"Unnamed category 101093 (brands: parallelkomiks, ast, komilfo)",,"parallelkomiks, ast, komilfo",0.000063,seen,False
+2053013558978937451,"Unnamed category 937451 (brands: kabrita, nutricia, hipp)",,"kabrita, nutricia, hipp",0.000062,seen,False
+2053013559348036219,Ski (sport),sport.ski,"elan, volkl, maak",0.000061,seen,True
+2127425438190928416,"Unnamed category 928416 (brands: krause, alumet, sibrteh)",,"krause, alumet, sibrteh",0.000061,held_out,False
+2053013565253616583,Moccasins (apparel),apparel.shoes.moccasins,"etor, greyder, respect",0.000059,seen,True
+2055909009252155819,"Unnamed category 155819 (brands: luminarc, vega, puckator)",,"luminarc, vega, puckator",0.000059,held_out,False
+2053013558593061457,"Unnamed category 061457 (brands: pupa, ga-de, cailyn)",,"pupa, ga-de, cailyn",0.000059,held_out,False
+2060981320581906480,"Unnamed category 906480 (brands: fenix, nitecore, ansmann)",,"fenix, nitecore, ansmann",0.000059,seen,False
+2053013556437189073,"Unnamed category 189073 (brands: motorola, moonybaby, samsung)",,"motorola, moonybaby, samsung",0.000058,seen,False
+2145727399348666855,"Unnamed category 666855 (brands: maxler, geneticlabnutrition, nutrend)",,"maxler, geneticlabnutrition, nutrend",0.000058,seen,False
+2080463777718862211,"Unnamed category 862211 (brands: gosh, essence, smashbox)",,"gosh, essence, smashbox",0.000056,seen,False
+2126679654801604876,Bag (accessories) #4876,accessories.bag,ritmix,0.000055,held_out,True
+2053013562644759347,"Unnamed category 759347 (brands: miif, ast, eksmo)",,"miif, ast, eksmo",0.000054,held_out,False
+2053013558072967729,"Unnamed category 967729 (brands: pasabahce, tognana, tramontina)",,"pasabahce, tognana, tramontina",0.000053,held_out,False
+2105319819401232597,"Unnamed category 232597 (brands: alesis, mapex, roland)",,"alesis, mapex, roland",0.000053,seen,False
+2053013557955527211,"Unnamed category 527211 (brands: kronospan, tarkett, rezult)",,"kronospan, tarkett, rezult",0.000052,seen,False
+2141355031935321056,Cartrige (stationery) #1056,stationery.cartrige,"barer, akvafor, xiaomi",0.000051,seen,True
+2053013562250494749,"Unnamed category 494749 (brands: gerat, febest)",,"gerat, febest",0.000051,seen,False
+2053013562183385881,"Unnamed category 385881 (brands: xiaomi, philips, toshiba)",,"xiaomi, philips, toshiba",0.000051,seen,False
+2053013563332625239,"Unnamed category 625239 (brands: gkhair, selective, kativa)",,"gkhair, selective, kativa",0.000050,seen,False
+2053013562208551707,Unnamed category 551707 (brands: gerat),,gerat,0.000049,seen,False
+2053013561420022511,Bag (accessories) #2511,accessories.bag,"thule, roncato, xiaomi",0.000049,seen,True
+2077453854185620383,Toster (appliances) #0383,appliances.kitchen.toster,"natrol, maxler, geneticlabnutrition",0.000047,seen,True
+2094006184079000416,"Unnamed category 000416 (brands: stagg, yamaha, brahner)",,"stagg, yamaha, brahner",0.000047,seen,False
+2134905039313961849,"Unnamed category 961849 (brands: arsi, dearest, leaderkids)",,"arsi, dearest, leaderkids",0.000045,seen,False
+2053013565824041955,Sandals (apparel),apparel.shoes.sandals,"respect, rieker, greyder",0.000044,seen,True
+2053013561696846593,"Unnamed category 846593 (brands: vegas, askona, ecotex)",,"vegas, askona, ecotex",0.000044,held_out,False
+2141478391348462154,"Unnamed category 462154 (brands: pupa, topface, luxvisage)",,"pupa, topface, luxvisage",0.000044,held_out,False
+2053013557385101831,"Unnamed category 101831 (brands: cersanit, santek, sanita)",,"cersanit, santek, sanita",0.000044,seen,False
+2070747671722722162,"Unnamed category 722162 (brands: brw, stendmebel, mebelazii)",,"brw, stendmebel, mebelazii",0.000042,held_out,False
+2116907507795361987,"Unnamed category 361987 (brands: bosch, total, kolner)",,"bosch, total, kolner",0.000042,held_out,False
+2053013561747178243,"Unnamed category 178243 (brands: ecotex, finezza, ikea)",,"ecotex, finezza, ikea",0.000042,seen,False
+2076715364204413467,"Unnamed category 413467 (brands: carters, crockid, twins)",,"carters, crockid, twins",0.000042,seen,False
+2053013559071212141,"Unnamed category 212141 (brands: gerber, heinz, kabrita)",,"gerber, heinz, kabrita",0.000041,held_out,False
+2106075695351333719,"Unnamed category 333719 (brands: eskar, natur, ikea)",,"eskar, natur, ikea",0.000041,held_out,False
+2172371122509578610,Shoes (apparel) #8610,apparel.shoes,"alpina, head, lange",0.000040,seen,True
+2113934850560885372,Keds (apparel) #5372,apparel.shoes.keds,"nike, shagovita, crosby",0.000038,seen,True
+2053013561302581993,"Unnamed category 581993 (brands: outwell, naturehike, prologic)",,"outwell, naturehike, prologic",0.000038,seen,False
+2069241409453425602,Grill (appliances) #5602,appliances.kitchen.grill,"demiray, obi, berghoff",0.000037,seen,True
+2116907518801216297,"Unnamed category 216297 (brands: aiko, technomax, valberg)",,"aiko, technomax, valberg",0.000037,seen,False
+2053013559960404641,Vacuum (appliances) #4641,appliances.environment.vacuum,"stihl, dwt, ryobi",0.000037,seen,True
+2116907524379639897,Shoes (apparel) #9897,apparel.shoes,"shagovita, pablosky, garvalin",0.000036,seen,True
+2053013560061067945,Lawn mower (country_yard),country_yard.lawn_mower,"bosch, huter, hyundai",0.000036,seen,True
+2070747673358500784,"Unnamed category 500784 (brands: polaris, apollo, bergner)",,"polaris, apollo, bergner",0.000036,seen,False
+2053013552226107603,Fan (appliances),appliances.environment.fan,"elenberg, polaris, tefal",0.000036,seen,True
+2110937143172923797,Light (construction),construction.tools.light,"xiaomi, ansmann, puckator",0.000034,seen,True
+2144916515806248980,Saw (construction) #8980,construction.tools.saw,"bosch, dewalt, dwt",0.000034,held_out,True
+2135658359968236364,"Unnamed category 236364 (brands: tega, stokke, dunya)",,"tega, stokke, dunya",0.000032,seen,False
+2053013561663292159,"Unnamed category 292159 (brands: fiesta, xiaomi, bonita)",,"fiesta, xiaomi, bonita",0.000032,seen,False
+2060981320548352046,"Unnamed category 352046 (brands: naturehike, bestway, kovea)",,"naturehike, bestway, kovea",0.000031,seen,False
+2053013560035902119,"Unnamed category 902119 (brands: bosch, makita, stihl)",,"bosch, makita, stihl",0.000030,seen,False
+2096280510920655375,Saw (construction) #5375,construction.tools.saw,"makita, dewalt, metabo",0.000029,held_out,True
+2071489994601529806,"Unnamed category 529806 (brands: smeg, gipfel, jb)",,"smeg, gipfel, jb",0.000029,held_out,False
+2053013566310581247,"Unnamed category 581247 (brands: imperia, peda, racer)",,"imperia, peda, racer",0.000028,held_out,False
+2053013556546240985,"Unnamed category 240985 (brands: chicco, gorenje, beurer)",,"chicco, gorenje, beurer",0.000027,held_out,False
+2116907507954745551,"Unnamed category 745551 (brands: bosch, metabo, alteco)",,"bosch, metabo, alteco",0.000027,seen,False
+2127424806855902066,"Unnamed category 902066 (brands: inglesina, chicco, stokke)",,"inglesina, chicco, stokke",0.000026,seen,False
+2098563440799908223,"Unnamed category 908223 (brands: bosch, dewalt, wortex)",,"bosch, dewalt, wortex",0.000026,seen,False
+2074462942123786261,"Unnamed category 786261 (brands: sis, nutrend, bombbar)",,"sis, nutrend, bombbar",0.000026,seen,False
+2078957452602114300,"Unnamed category 114300 (brands: bourjois, topface, note)",,"bourjois, topface, note",0.000025,seen,False
+2110187395394568257,Refrigerators (appliances) #8257,appliances.kitchen.refrigerators,"dometic, coolfort, ezetil",0.000025,seen,True
+2053013561982059281,"Unnamed category 059281 (brands: mantra, preciosa, favourite)",,"mantra, preciosa, favourite",0.000025,held_out,False
+2075210506573972478,"Unnamed category 972478 (brands: vega, karya, petek)",,"vega, karya, petek",0.000024,seen,False
+2061717948367634684,"Unnamed category 634684 (brands: leatherman, bessey, gerber)",,"leatherman, bessey, gerber",0.000024,held_out,False
+2053013558559507023,"Unnamed category 507023 (brands: pupa, gosh, note)",,"pupa, gosh, note",0.000023,seen,False
+2071489994693804498,"Unnamed category 804498 (brands: gipfel, inhouse, rondell)",,"gipfel, inhouse, rondell",0.000023,held_out,False
+2134905035589419799,"Unnamed category 419799 (brands: norfin, prologic, novatex)",,"norfin, prologic, novatex",0.000023,held_out,False
+2175419595093967522,"Unnamed category 967522 (brands: agl, yema, masei)",,"agl, yema, masei",0.000023,seen,False
+2105319817211805903,"Unnamed category 805903 (brands: meinl, stagg, remo)",,"meinl, stagg, remo",0.000023,seen,False
+2145727399558382059,"Unnamed category 382059 (brands: bsn, cellucor, s.a.n.)",,"bsn, cellucor, s.a.n.",0.000023,held_out,False
+2053013558643393109,"Unnamed category 393109 (brands: smashbox, vt, lorealparis)",,"smashbox, vt, lorealparis",0.000022,seen,False
+2090228413380952337,Underwear (apparel),apparel.underwear,"milavitsa, visavis, obsessive",0.000021,seen,True
+2094006249627582860,Umbrella (accessories),accessories.umbrella,"fabretti, xiaomi, hoco",0.000021,held_out,True
+2053013558098133555,"Unnamed category 133555 (brands: ikea, luminarc, koopman)",,"ikea, luminarc, koopman",0.000020,seen,False
+2100065080828756704,Winch (auto),auto.accessories.winch,"t-max, denzel",0.000020,seen,True
+2053013562325992225,"Unnamed category 992225 (brands: avizor, alcon, optiplus)",,"avizor, alcon, optiplus",0.000019,seen,False
+2110187392055903187,"Unnamed category 903187 (brands: bestway, prologic, norfin)",,"bestway, prologic, norfin",0.000019,seen,False
+2141478391264576072,"Unnamed category 576072 (brands: luxvisage, gosh, pupa)",,"luxvisage, gosh, pupa",0.000018,seen,False
+2060981320481243178,"Unnamed category 243178 (brands: naturehike, optimus, kovea)",,"naturehike, optimus, kovea",0.000017,seen,False
+2053013566537072653,Swing (kids),kids.swing,"redford, olsa, obi",0.000015,held_out,True
+2053013563273904979,"Unnamed category 904979 (brands: gosh, klorane, keune)",,"gosh, klorane, keune",0.000014,held_out,False
+2124430574616576362,Unnamed category 576362 (brands: technogym),,technogym,0.000013,seen,False
+2053013556403634639,"Unnamed category 634639 (brands: motorola, vtech, philips)",,"motorola, vtech, philips",0.000012,seen,False
+2053013555782877609,Bicycle (sport) #7609,sport.bicycle,"stels, giant, torrent",0.000011,held_out,True
+2086471225382536008,"Unnamed category 536008 (brands: komfort-s, stolplit, xiaomi)",,"komfort-s, stolplit, xiaomi",0.000011,seen,False
+2053013553459233053,"Unnamed category 233053 (brands: elf, zic, s-oil)",,"elf, zic, s-oil",0.000010,seen,False
+2116907525143003265,Bicycle (sport) #3265,sport.bicycle,"nitecore, author, sigma",0.000010,held_out,True
+2053013559935238815,"Unnamed category 238815 (brands: bosch, viking, al-ko)",,"bosch, viking, al-ko",0.000009,held_out,False
+2053013565446554575,Keds (apparel) #4575,apparel.shoes.keds,"spur, adidas, nike",0.000009,held_out,True
+2053013557695480347,"Unnamed category 480347 (brands: knauf, tytan, grandvictory)",,"knauf, tytan, grandvictory",0.000009,seen,False
+2053013560581161671,Compressor (auto) #1671,auto.accessories.compressor,"chameleon, berkut, kolner",0.000007,held_out,True
+2075962323838697472,Skates (kids) #7472,kids.skates,"onlitop, ferrari, penny",0.000006,held_out,True

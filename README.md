@@ -1,158 +1,185 @@
-# DemandLens: Behavior-Based Weekly Purchase Forecasting
+# DemandLens
 
-This package contains the end-to-end preparation work for DemandLens: data aggregation, quality review, category selection, chronological splitting, exploratory data analysis, sliding-window construction and feature engineering. It includes the supplied monthly aggregates, full daily tables, window-feature datasets, preparation code, tests, reports and two primary-store category candidates. It does not include trained models or a website.
+Forecast next week's purchase events for an e-commerce product category from its recent daily views, add-to-cart events and purchases.
 
-The workflow is:
+Given the last 7 days of `views`, `cart` and `purchase` counts for a category, DemandLens predicts the total number of purchase events in the following 7 days. It also returns two simple reference forecasts: last week's purchases and the recent weekly average. One global model serves every category, including categories it was not trained on.
 
-Raw event files -> monthly daily aggregates -> all-category daily tables -> quality checks -> 10/20-category candidates -> calendar and time-split checks -> exploratory analysis -> sliding windows -> feature engineering.
+Purchase events are a proxy for short-term demand. They are not orders, units sold or SKU-level demand.
 
-## 1. Data included
+## Results
 
-| Dataset | Delivered period | Daily rows | Dates | Category IDs |
+Data: a large multi-category online store, October 2019 to February 2020, 427 product categories. The model was selected on rolling validation weeks (December 2019 to January 2020) and scored once on February 2020.
+
+| | Validation | Test | Categories beating "same as last week" (test) |
+|---|---:|---:|---:|
+| Categories used for training (299) | +1.7% | +7.2% | 83% |
+| Categories never seen in training (128) | +1.2% | +7.2% | 83% |
+
+Figures are the reduction in mean absolute error relative to "same as last week". The final model is
+
+```
+forecast = last week + 0.1 x (linear regression forecast - last week)
+```
+
+with a log-ratio target, a 7-day lookback and site-wide promotion features. On the original two-month data (test weeks 17-30 November 2019) the same model improves on last week by 4% and 3%.
+
+Nine model families were compared: KNN, decision tree, random forest, linear regression, SVR, AdaBoost, XGBoost, LightGBM and CatBoost, each with four target types and 7-, 14- and 28-day lookbacks. Over the holiday validation weeks no unshrunk model beats "same as last week", and week-to-week results swing widely. Shrinking towards last week gives a small but consistent gain. Because the model follows large swings slowly, show its forecast next to the two reference forecasts. Details: [docs/data_processing_product_home.md](docs/data_processing_product_home.md).
+
+## Data
+
+Source: the REES46 eCommerce behavior data from a multi-category store. October and November 2019 are on [Kaggle](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store); December 2019 onwards is only on the REES46 open-data site (`https://data.rees46.com/datasets/marketplace/{month}.csv.gz`). A second dataset, the [Cosmetics Shop](https://www.kaggle.com/datasets/mkechinov/ecommerce-events-history-in-cosmetics-shop) event history, is prepared for comparison.
+
+Raw events are aggregated to one row per category and UTC date: `date, category_id, category_code, views, cart, purchase`.
+
+| Daily table | Period | Rows | Days | Categories |
 |---|---|---:|---:|---:|
-| Multi-category Store | October-November 2019 | 36,555 | 61 | 691 |
-| Cosmetics Shop | October 2019-February 2020 | 63,546 | 152 | 525 |
+| `daily_product_home_2019Oct-2020Feb.csv` (main) | Oct 2019 - Feb 2020 | 96,408 | 152 | 690 |
+| `daily_all_categories.csv` | Oct - Nov 2019 | 36,555 | 61 | 691 |
+| `daily_all_categories_cosmetics.csv` | Oct 2019 - Feb 2020 | 63,546 | 152 | 525 |
 
-Sources:
+**The December 2019 category re-organisation.** In December 2019 the store reused category IDs, and the category names on post-December IDs are unreliable. Smartphones, for example, moved to an ID named `construction.tools.light`. Category IDs therefore cannot be followed across that month.
 
-- [eCommerce Behavior Data from Multi-category Store](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store)
-- [eCommerce Events History in Cosmetics Shop](https://www.kaggle.com/datasets/mkechinov/ecommerce-events-history-in-cosmetics-shop)
+**Product-home assignment.** Product IDs stay stable, so the main table is built around them:
 
-Each daily row contains date, category_id, category_code, views, cart and purchase. One row represents one category on one UTC date. Counts describe events. Purchase events are not necessarily orders or units sold. Raw event files are not included; dataset licenses and citation requirements must be verified before reuse.
+- Every product gets one home category: the category holding most of its events in October and November 2019.
+- All of its events in any month count under that home.
+- A product first seen after November inherits a home only if at least 80% of the known products in its new category come from a single home. Otherwise it is dropped.
+- Names come from October and November only.
 
-## 2. Candidate outputs
+Each resulting category is one original category with its original ID and name.
 
-Both 10-category and 20-category candidates are retained for later model comparison. No final category count has been selected. Primary category selection uses October 2019, and cosmetics selection uses October-November 2019. Later validation and test records do not determine category membership.
+- October and November match the plain aggregation exactly, for every date and category.
+- Dropped purchases: 0.2% (December), 0.7% (January), 1.1% (February).
+- None of the 30 largest categories breaks between November and December.
+- With an 80% threshold, 427 categories are eligible. Thresholds of 70% and 90% give 436 and 418.
 
-| Dataset | Categories | Development purchase coverage | Expected rows | Observed rows | Unknown category-days | Published daily table |
-|---|---:|---:|---:|---:|---:|---|
-| Primary | 10 | 62.82% | 610 | 610 | 0 | daily_category.csv |
-| Primary | 20 | 71.01% | 1,220 | 1,220 | 0 | daily_category_top20.csv |
-| Cosmetics | 10 | 24.37% | 1,520 | 1,449 | 71 | Not published |
-| Cosmetics | 20 | 36.65% | 3,040 | 2,969 | 71 | Not published |
+**Eligible categories.** A category is eligible when it has:
 
-Both primary outputs are in data/processed/. Their dates are continuous and their counts are nonnegative integers. The 20-category set contains the corresponding 10-category set. The filename daily_category.csv does not mean that ten categories have been chosen as the final configuration.
+- data on all 152 days,
+- at least 7 purchases in October 2019,
+- at most 20% of its post-December purchases estimated as dropped.
 
-Both cosmetics candidates share 71 unknown dates for category 1487580007189447609. The dates are listed in reports/tables/gap_review_cosmetics.csv. No blank-count cosmetics daily table is exported or supplied for feature generation. Missing counts require source evidence before they can be recovered or confirmed as zeros. Unknown input and target dates are excluded during date-feasibility checks.
+The 427 eligible categories cover 98.6% of purchases; 170 have a name, and the rest are labelled by their top brands. 128 eligible categories are held out from training to measure performance on unseen categories.
 
-## 3. Main files
+## Quick start
 
-| File or directory | Content |
-|---|---|
-| config/config.yaml | Dataset settings, candidate IDs, development periods and source-specific split settings |
-| data/interim/ | Supplied monthly daily aggregates |
-| data/processed/daily_all_categories.csv | All-category primary daily table |
-| data/processed/daily_all_categories_cosmetics.csv | All-category cosmetics daily table |
-| data/processed/daily_category.csv | Primary ten-category table |
-| data/processed/daily_category_top20.csv | Primary twenty-category table |
-| reports/tables/aggregation_check.csv | Supplied aggregation counters and consistency checks |
-| reports/tables/quality_report.csv | Quality metrics and candidate statistics |
-| reports/tables/category_selection.csv | Primary ten-category selection |
-| reports/tables/category_selection_top20.csv | Primary twenty-category selection |
-| reports/tables/category_selection_cosmetics.csv | Cosmetics ten-category selection |
-| reports/tables/category_selection_cosmetics_top20.csv | Cosmetics twenty-category selection |
-| reports/tables/gap_review_cosmetics.csv | Unresolved dates shared by both cosmetics candidates |
-| reports/m3_run_manifest.json | Candidate readiness, output paths, unknown days and window counts |
-| reports/experiment_logs/m2/ | Aggregation run logs |
-| reports/experiment_logs/m3/run_log.md | Quality and split execution record |
-| reports/aggregation_check_report.md | Aggregation check report |
-| docs/data_dictionary.md | Field definitions |
-| docs/report_m2_dataset.md | Dataset and aggregation report material |
-| docs/m3_report.md | Quality, category selection and time-splitting report |
-| docs/evaluation_protocol.md | Category and split protocol |
-| notebooks/01_inspect_raw.ipynb | Raw-data inspection notebook |
-| notebooks/02_build_daily.ipynb | Daily aggregation notebook |
-| notebooks/02b_quality_and_selection.ipynb | Executed quality, category and date audit |
-| scripts/build_daily.py | Original source reading and aggregation entry point |
-| scripts/select_categories.py | Preparation of both candidate sizes |
-| src/demandlens/data/ | Reading, aggregation, quality and category/calendar functions |
-| src/demandlens/evaluation/splits.py | Time splitting and date-feasibility checks |
-| tests/test_aggregate.py | Aggregation tests |
-| tests/test_data.py | Quality and category/calendar tests |
-| tests/test_splits.py | Time-boundary and leakage tests |
-| src/demandlens/features/windows.py | Sliding-window construction and collection-gap handling |
-| src/demandlens/features/build_features.py | Feature engineering with the E2/E3 ablation switches |
-| scripts/build_windows.py | Batch window export for lookback 7/14/28 |
-| scripts/build_features.py | Batch feature export |
-| scripts/run_eda.py | Exploratory data analysis (five figures) |
-| data/processed/windows_lookback7.csv | 7-day window-feature dataset |
-| data/processed/windows_lookback14.csv | 14-day window-feature dataset |
-| data/processed/windows_lookback28.csv | 28-day window-feature dataset |
-| docs/feature_dictionary.md | Feature name, meaning, formula and date range |
-| tests/test_windows_leakage.py | Window and feature leakage tests |
-| notebooks/03_eda.ipynb | Exploratory data analysis notebook |
-| notebooks/04_features_windows.ipynb | Window and feature notebook |
-| requirements.txt | Pinned dependencies for the whole pipeline |
-
-The package also contains aggregation helper scripts and preliminary split documents. The preliminary dates are earlier drafts. Use the source-specific settings in config/config.yaml and docs/evaluation_protocol.md for current preparation.
-
-## 4. Run the supplied preparation
-
-Open a terminal in the demandlens project root, where README.md, config/, src/ and scripts/ are located. The submitted preparation was checked using Python 3.10. The commands below use PowerShell.
+Requires Python 3.11 or newer (checked with 3.13).
 
 ```powershell
 python -m pip install -r requirements.txt
-$env:PYTHONPATH = (Join-Path $PWD 'src')
-
-# Run all included tests.
-python -m pytest tests -v
-
-# Prepare both datasets and both candidate counts.
-python scripts/select_categories.py
-
-# Require complete daily data for both primary candidates.
-python scripts/select_categories.py --dataset multi_store --require-ready
-
-# Expected nonzero exit while cosmetics dates remain unresolved.
-python scripts/select_categories.py --dataset cosmetics --require-ready
-
-# Build sliding-window datasets for lookback 7, 14 and 28 days.
-python scripts/build_windows.py
-
-# Build the feature datasets (purchase + behavior + calendar + category one-hot).
-python scripts/build_features.py
-
-# Generate the five exploratory data analysis figures.
-python scripts/run_eda.py
+$env:PYTHONPATH = (Join-Path $PWD 'src')      # bash: export PYTHONPATH="$PWD/src"
+python -m pytest tests -q                     # 101 tests
 ```
 
-The submitted archive was checked with 57 passing tests: seven aggregation checks, 37 quality/split checks and 13 window/feature leakage checks. The code cells in notebooks 02b and 04 also executed successfully. Raw aggregation was not rerun because original event files are not included.
+Forecast with the trained model (`models/final_model.joblib`, 2 KB, rebuilt by `python scripts/train_all.py`):
 
-The standard preparation command succeeds and records cosmetics as unavailable for daily export. The cosmetics --require-ready command intentionally exits nonzero with PENDING_M2_GAP_EVIDENCE. This distinguishes a completed audit from a complete daily dataset. Audit results are still saved; unknown counts are not silently filled with zeros.
+```python
+import pandas as pd
+from demandlens.models.predict import load_model
 
-On bash-compatible systems, set the source path with `export PYTHONPATH="$PWD/src"` instead of the PowerShell assignment.
+predictor = load_model("models/final_model.joblib")
+history = pd.read_csv("my_category.csv")   # date, category_id, views, cart, purchase; at least the last 7 days
+predictor.predict(history)
+# {category_id: {"forecast", "baseline_last_week", "baseline_weekly_average",
+#                "target_start_date", "target_end_date", "warnings"}}
+```
 
-## 5. Optional raw-data aggregation
+The predictor checks for missing columns, gaps in the dates, too few days, and negative or non-numeric counts. It also warns when last week's purchases fall outside the training range. Readable names for the eligible categories are in `data/processed/categories_for_website.csv`.
 
-The delivered monthly and daily tables are sufficient to rerun the quality and category preparation. Raw rebuilding is separate and is not required for this check.
+## Rebuild the dataset and model
 
-If original CSVs are available, place primary files under data/raw/multi_store/, using names such as 2019-Oct.csv. To process local files without downloading or deleting them:
+These steps download about 12 GB of raw files into `data/raw/multi_store/`, which is git-ignored.
 
 ```powershell
-python scripts/build_daily.py --dataset multi_store --months 2019-Oct 2019-Nov --project-root . --no-download --keep-raw
+python scripts/build_product_home.py download          # raw monthly files
+python scripts/build_product_home.py aggregate --jobs 3 # product-level aggregates, ~25 min
+python scripts/build_product_home.py build             # daily table, names, split, checks, ~1 min
+python scripts/train_all.py                            # model comparison and final model, ~40 min
+python scripts/experiments/product_home/run_models.py --profile two_month   # optional robustness check
 ```
 
-The aggregation stage keeps view, cart and purchase. Other event types are counted separately. Invalid dates and category IDs are excluded and counted. Missing category-date combinations are not filled with zero at this stage. Downloads, when used, require the original downloader dependencies and suitable source access. Preserve or back up delivered outputs before rebuilding, because the aggregation script rewrites the requested dataset's outputs.
+`build` writes the data checks to `reports/tables/product_home/`. `train_all.py` writes:
 
-## 6. Configuration and downstream use
+- the model comparison to `reports/tables/product_home/`
+- tuning results to `reports/tables/e6_tuning_results.csv`
+- validation and test predictions to `reports/predictions/`
+- the model to `models/final_model.joblib`, with its description in `models/model_card.json`
 
-Read candidate IDs and output names from m3.sources.<source>.variants in config/config.yaml, using source multi_store or cosmetics and candidate key '10' or '20'. Each source has its own split profile. There is no primary-only top-level split alias.
+To run a single configuration, call the training engine directly. It fits once, on seen categories, before the first validation origin, and returns validation and test predictions with both baselines:
 
-The prediction origin is the final input day. For example, origin 2019-10-31 predicts 2019-11-01 to 2019-11-07. Training targets must end strictly before the first validation origin. Validation targets must end strictly before the first test origin. Evaluation origins are seven days apart. Both candidate sizes use the same dates within each source.
+```python
+from demandlens.models.train import train_and_predict
+run = train_and_predict({"source": "product_home", "candidate": "eligible", "lookback": 7,
+                         "model": "tree", "target": "relative", "events": "input"})
+run["predictions"]   # split, category_id, y, y_pred, baseline_last_week, baseline_weekly_average, held_out
+```
 
-Window metadata must include dataset matching the chosen split profile. Call split_by_time(meta, cfg['m3']['sources'][source]['split'], unknown_days). Missing or mismatched source identity raises an error. Actual feature and window construction is separate from the date audit.
+`candidate` is `eligible`, `20` or `10`; `events` is `none`, `input` or `all`; `shrink` sets the weight towards last week. `notebooks/05_baselines_models.ipynb` uses it to compare the baselines with KNN, decision tree and random forest.
 
-The run manifest is used by notebook 02b and records both candidates under datasets.<source>.variants. Check output_file before reading a candidate table: null means no complete daily table is published. The helper read_candidate_daily(project_root, candidate) raises a clear error for unavailable data. Source-level default_count 10 is a convenience view, not a final choice.
+## Two-month preparation pipeline
 
-Preserve m3.sources when integrating or freezing the configuration. If a different runtime configuration omits preparation profiles, use --config PATH with a complete preparation configuration. --require-approved checks full protocol approval, which is separate from the confirmed arrangement to compare both category counts.
+The October-November tables, the 10- and 20-category subsets, the sliding-window feature files and the exploratory figures come from an earlier pipeline:
 
-## 7. Current limitations
+```powershell
+python scripts/build_daily.py --dataset multi_store --months 2019-Oct 2019-Nov --project-root .
+python scripts/select_categories.py                    # quality checks, 10/20-category subsets, calendar audit
+python scripts/build_windows.py                        # windows for lookback 7, 14, 28
+python scripts/build_features.py                       # window feature tables
+python scripts/run_eda.py                              # five figures in reports/figures/
+```
 
-- Primary history covers two months, below the formal requirement of at least four months. Its present split has one validation week and no 28-day training samples.
-- Ten or twenty category samples from the same validation week are not independent validation weeks. Model tuning conclusions will be limited.
-- Cosmetics has 71 unresolved selected category-days and no published complete candidate daily tables. Its longer history does not replace missing primary months.
-- Matching retained event fields cannot establish true duplicate raw events. Independent raw-event sampling and source completeness are not verified here.
-- Sparse category names limit interpretation. Neither dataset is established as a Southeast Asian sample.
-- Final category-count selection and model comparison remain future work. Selection should use validation results before final testing.
+`build_daily.py` reads `data/raw/<dataset>/<month>.csv` or downloads it from Kaggle. Add `--no-download --keep-raw` to use local files only. It keeps view, cart and purchase events, counts the rest separately, and never fills missing category-days with zero.
 
-The included report still requires the author's real name and student ID. The personal contribution appendix and actual Git evidence must be supplied separately for the final personal submission. They are not included in this archive. System metadata and caches such as __MACOSX, .DS_Store, .pytest_cache and __pycache__ are not required project files.
+`select_categories.py --dataset cosmetics --require-ready` exits with an error on purpose. One selected cosmetics category has 71 unresolved days (`reports/tables/gap_review_cosmetics.csv`), so no cosmetics subset table is published.
+
+## Project structure
+
+```
+config/
+  config.yaml                      two-month datasets, category subsets, split settings
+  product_home.yaml                five-month dataset, eligibility, split and modelling settings
+  category_split_product_home.json eligible / seen / held-out categories
+data/
+  raw/, interim/                   raw files and intermediate aggregates (git-ignored)
+  processed/                       daily tables, category names, window feature tables
+src/demandlens/
+  data/                            loading, aggregation, quality checks, category selection, product homes
+  features/                        sliding windows, features, promotion and outage detection
+  models/                          baselines, model registry, training, predictor
+  evaluation/                      time splits and metrics (MAE, RMSE, WAPE, improvement over baselines)
+scripts/                           pipeline entry points (see above)
+  experiments/product_home/        model comparison (run_models.py) and final model selection (run_shrink.py)
+models/                            final_model.joblib and model_card.json
+reports/
+  tables/                          data checks, category selection, model results
+  predictions/                     validation and test predictions
+  figures/                         exploratory figures
+notebooks/                         raw inspection, aggregation, quality, EDA, windows and features, baselines and models
+docs/                              data dictionary, feature dictionary, evaluation protocol, method write-ups
+tests/                             aggregation, splits, leakage, product-home and model tests
+```
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [docs/data_processing_product_home.md](docs/data_processing_product_home.md) | Five-month dataset, checks, model comparison and final model |
+| [docs/data_dictionary.md](docs/data_dictionary.md) | Field definitions |
+| [docs/feature_dictionary.md](docs/feature_dictionary.md) | Features, formulas and the dates each one uses |
+| [docs/evaluation_protocol.md](docs/evaluation_protocol.md) | Category selection and time-split rules for the two-month tables |
+| [docs/report_m2_dataset.md](docs/report_m2_dataset.md) | Dataset and aggregation notes |
+| [docs/m3_report.md](docs/m3_report.md) | Data quality, category selection and time splitting |
+
+## Limitations
+
+- **Old, non-local data.** The data is a 2019-2020 public store log, not data from the merchants the tool is meant for. Retrain and revalidate on a merchant's own data before relying on it.
+- **No inventory, price or promotion data.** Promotion days are detected from site-wide traffic, not taken from a promotion calendar.
+- **Small gain.** The final model beats "same as last week" by about 7% on the test weeks. Rankings differ between the holiday validation weeks and the promotion-heavy test weeks.
+- **Test weeks were looked at.** The idea of shrinking towards last week came partly from inspecting test weeks, so the test score is not fully independent of the model choice.
+- **Five-month data depends on the product-home rule.** Up to 1.1% of a month's purchases are dropped, and 57 categories are excluded for high loss.
+- **Many categories have no name.** 257 of the 427 eligible categories have no category name in the raw data.
+- **Duplicate events cannot be confirmed.** Duplicates are estimated from the retained fields; true duplicate raw events cannot be established.
+
+## License
+
+Code: MIT, see [LICENSE](LICENSE). The data belongs to REES46; check the dataset pages for license and citation terms before reuse.

@@ -3,6 +3,7 @@ data/raw/
 data/interim/
 *.csv.gz
 *.zip
+.env
 
 # Python
 __pycache__/
@@ -20,6 +21,7 @@ env/
 
 # Trained models
 models/*.joblib
+!models/final_model.joblib
 models/*.pkl
 models/*.bin
 !models/README.md
@@ -27,3 +29,7 @@ models/*.bin
 # OS
 .DS_Store
 Thumbs.db
+
+data/processed/daily_all_categories_2019Oct-2020Apr.csv
+catboost_info/
+*.tar.gz

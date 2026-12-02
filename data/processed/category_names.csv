@@ -1,0 +1,691 @@
+category_id,category_code,n_codes_seen,top_brands,n_products,top,l2,purchase_share,eligible,split
+2053013555631882655,electronics.smartphone,1,"samsung, apple, xiaomi",1364,electronics,electronics.smartphone,0.465436,True,g20
+2053013554658804075,electronics.audio.headphone,1,"apple, xiaomi, samsung",2377,electronics,electronics.audio,0.049749,True,g20
+2053013553559896355,,0,"cordiant, nokian, triangle",12214,,,0.034946,True,g20
+2053013554415534427,electronics.video.tv,1,"samsung, lg, artel",628,electronics,electronics.video,0.031196,True,g20
+2053013558920217191,computers.notebook,1,"lenovo, acer, asus",1600,computers,computers.notebook,0.020610,True,g20
+2053013553341792533,electronics.clocks,1,"apple, samsung, xiaomi",467,electronics,electronics.clocks,0.019546,True,g20
+2053013563810775923,appliances.kitchen.washer,1,"samsung, lg, indesit",591,appliances,appliances.kitchen,0.017774,True,g20
+2053013565983425517,appliances.environment.vacuum,1,"samsung, bosch, xiaomi",705,appliances,appliances.environment,0.016831,True,g20
+2053013563651392361,,0,"lucente, sokolov, efremov",4244,,,0.013874,True,g20
+2053013563693335403,,0,"lucente, sokolov, delta",4990,,,0.011059,True,seen
+2053013553853497655,,0,"montale, versace, lanvin",2946,,,0.010755,True,seen
+2053013553375346967,,0,"xiaomi, samsung, huawei",81,,,0.010055,True,g20
+2053013563173241677,,0,"rowenta, philips, vitek",774,,,0.009193,True,g20
+2053013563584283495,,0,"lucente, sokolov, trollbeads",187,,,0.009025,True,seen
+2053013563911439225,appliances.kitchen.refrigerators,1,"indesit, lg, samsung",1146,appliances,appliances.kitchen,0.008607,True,g20
+2053013561579406073,electronics.clocks,1,"casio, tissot, orient",8311,electronics,electronics.clocks,0.007675,True,seen
+2172371436436455782,electronics.tablet,1,"samsung, apple, lenovo",239,electronics,electronics.tablet,0.007581,True,seen
+2053013561218695907,,0,"sony, microsoft, nintendo",173,,,0.006803,True,held_out
+2053013556168753601,,0,"stels, force, aeroforce",797,,,0.006610,True,seen
+2053013563970159485,,0,"artel, dauscher, bosch",783,,,0.005419,True,held_out
+2053013554776244595,appliances.kitchen.microwave,1,"samsung, arg, lg",429,appliances,appliances.kitchen,0.005173,True,seen
+2053013553970938175,auto.accessories.player,1,"pioneer, kenwood, jvc",811,auto,auto.accessories,0.004568,True,held_out
+2053013555262783879,appliances.kitchen.blender,1,"braun, redmond, vitek",411,appliances,appliances.kitchen,0.004291,True,held_out
+2053013555573162395,electronics.telephone,1,"nokia, texet, bq",425,electronics,electronics.telephone,0.004282,True,seen
+2053013566176363511,appliances.iron,1,"tefal, philips, braun",495,appliances,appliances.iron,0.004260,True,seen
+2053013553945772349,electronics.audio.subwoofer,1,"pioneer, kicx, pride",944,electronics,electronics.audio,0.004109,True,seen
+2053013554834964853,appliances.kitchen.kettle,1,"redmond, dauscher, tefal",705,appliances,appliances.kitchen,0.003625,True,held_out
+2053013564003713919,appliances.kitchen.oven,1,"asel, artel, bosch",1024,appliances,appliances.kitchen,0.003611,True,held_out
+2053013563835941749,appliances.kitchen.refrigerators,1,"atlant, indesit, haier",366,appliances,appliances.kitchen,0.003575,True,held_out
+2053013553484398879,,0,"bars, bosch, genesis",745,,,0.003265,True,held_out
+2053013560346280633,kids.carriage,1,"belecoo, wingoffly, babytime",1852,kids,kids.carriage,0.002995,True,held_out
+2152167773222993940,,0,"vega, merelani, dinastia",712,,,0.002867,True,seen
+2053013555321504139,appliances.kitchen.meat_grinder,1,"moulinex, bosch, dauscher",270,appliances,appliances.kitchen,0.002861,True,seen
+2053013552326770905,appliances.environment.water_heater,1,"ariston, aqua, thermex",458,appliances,appliances.environment,0.002807,True,seen
+2053013566100866035,appliances.sewing_machine,1,"janome, chayka, jaguar",466,appliances,appliances.sewing_machine,0.002782,True,seen
+2053013557024391671,,0,"lider, bts, sv",271,,,0.002710,True,seen
+2053013563550729061,,0,"lucente, vega, jade",693,,,0.002565,True,seen
+2053013560899928785,auto.accessories.videoregister,1,"sho-me, neoline, ibox",305,auto,auto.accessories,0.002505,True,seen
+2053013556311359947,construction.tools.drill,1,"bosch, dewalt, crown",1359,construction,construction.tools,0.002391,True,seen
+2053013558458843721,,0,"xiaomi, samsung, remax",337,,,0.002273,True,held_out
+2053013555355058573,,0,"redmond, polaris, dauscher",164,,,0.002261,True,seen
+2053013552385491165,,0,"polaris, vitek, timberk",238,,,0.002218,True,seen
+2053013561277416167,,0,"sony, ea, ubisoft",419,,,0.002216,True,seen
+2053013552293216471,appliances.environment.air_heater,1,"oasis, ballu, electrolux",700,appliances,appliances.environment,0.002169,True,held_out
+2053013560807654091,auto.accessories.alarm,1,"starline, pandora, tomahawk",136,auto,auto.accessories,0.002165,True,held_out
+2053013556462354899,,0,"omron, gamma, bwell",20,,,0.001987,True,seen
+2053013562837697343,,0,"ast, eksmo, popurri",1765,,,0.001885,True,seen
+2053013558190408249,,0,"tefal, rondell, granhel",1929,,,0.001873,True,seen
+2053013565639492569,apparel.shoes,1,"respect, baden, rieker",1585,apparel,apparel.shoes,0.001848,True,held_out
+2053013565069067197,apparel.shoes.keds,1,"nike, strobbs, respect",1363,apparel,apparel.shoes,0.001799,True,held_out
+2053013555069845885,appliances.kitchen.mixer,1,"kitfort, elenberg, vitek",186,appliances,appliances.kitchen,0.001763,True,seen
+2053013561092866779,computers.desktop,1,"pulser, acer, lenovo",626,computers,computers.desktop,0.001759,True,held_out
+2053013553031414015,computers.peripherals.monitor,1,"acer, samsung, hp",629,computers,computers.peripherals,0.001759,True,held_out
+2053013557133443581,furniture.living_room.cabinet,1,"brw, sv, bts",1321,furniture,furniture.living_room,0.001743,True,seen
+2053013554625249641,,0,"jbl, sven, sony",506,,,0.001701,True,seen
+2053013554524586339,,0,"lg, sony, panasonic",69,,,0.001694,True,seen
+2053013553526341921,,0,"skad, trebl, kipardo",2384,,,0.001685,True,seen
+2053013554222596431,computers.components.hdd,1,"kingston, samsung, transcend",625,computers,computers.components,0.001674,True,held_out
+2053013552955916539,computers.peripherals.printer,1,"epson, hp, canon",121,computers,computers.peripherals,0.001664,True,held_out
+2053013558249128509,,0,"tefal, granhel, rondell",409,,,0.001627,True,seen
+2053013557166998015,,0,"vegas, askona, swisshome",530,,,0.001590,True,seen
+2053013565228450757,apparel.shoes,1,"respect, rieker, baden",1300,apparel,apparel.shoes,0.001586,True,held_out
+2053013562946749253,appliances.personal.scales,1,"xiaomi, elenberg, scarlett",205,appliances,appliances.personal,0.001504,True,seen
+2053013557192163841,furniture.bedroom.bed,1,"sv, brw, bts",757,furniture,furniture.bedroom,0.001484,True,held_out
+2053013554247762257,computers.components.videocards,1,"gigabyte, palit, msi",556,computers,computers.components,0.001445,True,seen
+2053013563097744201,appliances.personal.hair_cutter,1,"philips, braun, elenberg",298,appliances,appliances.personal,0.001420,True,seen
+2053013552888807671,computers.peripherals.mouse,1,"logitech, defender, steelseries",1050,computers,computers.peripherals,0.001401,True,seen
+2053013560555995845,,0,"canon, nikon, sony",195,,,0.001312,True,seen
+2053013559473865347,,0,"nika, pikate, galaxy",376,,,0.001299,True,held_out
+2053013563877884791,appliances.kitchen.hob,1,"bosch, gefest, hansa",1306,appliances,appliances.kitchen,0.001291,True,seen
+2053013564918072245,,0,"karat, kartal, balta",2501,,,0.001285,True,held_out
+2053013559792632471,furniture.living_room.sofa,1,"rals, asm, komfort-s",509,furniture,furniture.living_room,0.001261,True,held_out
+2053013560287560373,,0,"rivertoys, adil, buggy",200,,,0.001260,True,seen
+2053013556487520725,furniture.kitchen.chair,1,"selby, peg-perego, lorelli",418,furniture,furniture.kitchen,0.001260,True,held_out
+2053013552259662037,,0,"navien, hubert, bosch",449,,,0.001255,True,seen
+2053013563743667055,appliances.kitchen.hood,1,"bosch, turbo, hansa",1516,appliances,appliances.kitchen,0.001253,True,seen
+2127425436764865054,construction.tools.welding,1,"magnetta, eurolux, fubag",268,construction,construction.tools,0.001235,True,seen
+2053013559868129947,computers.desktop,1,"zeta, dxracer, aerocool",486,computers,computers.desktop,0.001226,True,seen
+2053013553199186187,,0,"edufun, hasbro, poopsie",2264,,,0.001209,True,held_out
+2053013557670314521,electronics.audio.acoustic,1,"yamaha, fender, stagg",392,electronics,electronics.audio,0.001166,True,held_out
+2053013563139687243,,0,"philips, braun, panasonic",129,,,0.001148,True,held_out
+2053013558525952589,,0,"samsung, apple, a-case",1092,,,0.001148,True,seen
+2053013552821698803,,0,"tp-link, d-link, xiaomi",331,,,0.001102,True,seen
+2053013566142809077,construction.tools.generator,1,"tefal, karcher, philips",105,construction,construction.tools,0.001102,True,seen
+2053013554751078769,appliances.kitchen.grill,1,"tefal, delonghi, maxwell",74,appliances,appliances.kitchen,0.001048,True,seen
+2053013565782098913,apparel.shoes,1,"respect, rieker, baden",1537,apparel,apparel.shoes,0.001045,True,seen
+2053013554994348409,,0,"redmond, maxwell, saturn",105,,,0.001021,True,seen
+2053013559733912211,,0,"bts, brw, imperial",160,,,0.001012,True,seen
+2053013553056579841,computers.peripherals.printer,1,"hp, epson, canon",187,computers,computers.peripherals,0.001012,True,seen
+2053013556277805513,,0,"crown, bosch, dewalt",652,,,0.001006,True,seen
+2053013562778977083,,0,"samga, samo, blackberry",1346,,,0.000983,True,seen
+2053013556344914381,kids.fmcg.diapers,1,"huggies, pampers, merries",263,kids,kids.fmcg,0.000981,True,seen
+2053013562812531517,,0,"brkpress, eksmo, ast",3335,,,0.000980,True,held_out
+2053013561159975647,,0,"sony, defender, x-game",188,,,0.000978,True,held_out
+2053013564641248165,,0,"hygge, housefit, sportelite",107,,,0.000972,True,seen
+2053013552913973497,computers.peripherals.keyboard,1,"defender, kingston, logitech",513,computers,computers.peripherals,0.000968,True,seen
+2053013552863641845,,0,"transcend, apacer, toshiba",237,,,0.000959,True,seen
+2053013554566529381,computers.desktop,1,"microlab, sven, defender",215,computers,computers.desktop,0.000949,True,held_out
+2053013556202308035,construction.tools.saw,1,"huter, stihl, eurolux",190,construction,construction.tools,0.000928,True,seen
+2053013555464110485,furniture.bedroom.bed,1,"incanto, chicco, lorelli",509,furniture,furniture.bedroom,0.000922,True,seen
+2116907525176557699,sport.bicycle,1,"phoenix, axis, giant",1276,sport,sport.bicycle,0.000921,True,seen
+2053013553090134275,kids.toys,1,"chicco, grow-with-me, x-game",1371,kids,kids.toys,0.000901,True,held_out
+2053013554189041997,computers.components.memory,1,"kingston, geil, hyperx",544,computers,computers.components,0.000884,True,seen
+2053013556252639687,construction.tools.drill,1,"bosch, alteco, crown",378,construction,construction.tools,0.000876,True,held_out
+2053013561554240247,,0,"matrol, erbis, blackbox",424,,,0.000867,True,seen
+2053013564741911467,,0,"tuka, dds, silapro",72,,,0.000850,True,seen
+2053013552662315243,,0,"transcend, kingston, samsung",251,,,0.000846,True,seen
+2053013560144954031,,0,"karcher, bosch, huter",183,,,0.000844,True,held_out
+2053013558031024687,,0,"luminarc, dobrusskijfarforovyjzavod, carlsbad",305,,,0.000830,True,held_out
+2062461754293617058,,0,"carfashion, cantra, cobra",567,,,0.000817,True,seen
+2053013566033757167,appliances.ironing_board,1,"nika, perilla, philips",78,appliances,appliances.ironing_board,0.000814,True,held_out
+2053013563944993659,appliances.kitchen.dishwasher,1,"bosch, hansa, beko",300,appliances,appliances.kitchen,0.000813,True,seen
+2053013553165631753,,0,"lego, bauer, ausini",1858,,,0.000809,True,held_out
+2053013563517174627,,0,"lucente, sokolov, aquamarine",824,,,0.000806,True,seen
+2053013558945383017,accessories.bag,1,"xiaomi, hp, lenovo",733,accessories,accessories.bag,0.000781,True,held_out
+2053013555287949705,,0,"bosch, kenwood, vitek",119,,,0.000770,True,seen
+2053013555220840837,appliances.kitchen.juicer,1,"bosch, scarlett, elenberg",171,appliances,appliances.kitchen,0.000742,True,seen
+2053013555816432043,kids.skates,1,"xiaomi, kugoo, maomaoku",509,kids,kids.skates,0.000729,True,seen
+2053013556227473861,construction.tools.saw,1,"crown, bosch, makita",342,construction,construction.tools,0.000728,True,seen
+2053013558223962683,,0,"rondell, dauscher, berghoff",705,,,0.000721,True,held_out
+2053013552351936731,appliances.environment.air_conditioner,1,"gree, elenberg, almacom",647,appliances,appliances.environment,0.000716,True,seen
+2053013555095011711,appliances.kitchen.coffee_machine,1,"delonghi, polaris, maxwell",258,appliances,appliances.kitchen,0.000711,True,seen
+2053013557603205653,electronics.audio.music_tools.piano,1,"yamaha, cortland, casio",135,electronics,electronics.audio,0.000692,True,seen
+2053013552788144369,,0,"kingston, transcend, apacer",524,,,0.000683,True,seen
+2053013566209917945,accessories.bag,1,"karya, baden, respect",937,accessories,accessories.bag,0.000679,True,seen
+2053013558752445019,,0,"dermacol, missha, bourjois",896,,,0.000679,True,seen
+2053013563424899933,,0,"sokolov, vega, alkor",449,,,0.000655,True,seen
+2053013553140465927,kids.toys,1,"bestoy, fancy, gulliver",927,kids,kids.toys,0.000651,True,g20
+2053013554474254687,electronics.audio.microphone,1,"trust, shure, ritmix",297,electronics,electronics.audio,0.000649,True,seen
+2141355068383822734,,0,"perilla, gimi, diamond",54,,,0.000647,False,-
+2053013562913194819,,0,"philips, braun, panasonic",85,,,0.000635,True,seen
+2053013555531219353,electronics.telephone,1,"panasonic, texet, philips",49,electronics,electronics.telephone,0.000634,True,seen
+2053013561956893455,,0,"arua, wenge, perina",1073,,,0.000608,True,held_out
+2053013565941482475,appliances.personal.massager,1,"gezatone, bradex, masstone",82,appliances,appliances.personal,0.000607,True,seen
+2053013559104766575,,0,"nutrilon, nestogen, kabrita",130,,,0.000601,True,seen
+2053013558895051365,,0,"vichy, missha, bioderma",1724,,,0.000600,True,seen
+2053013566344134657,,0,"mutant, beyond, dymatize",162,,,0.000600,True,seen
+2146660887203676486,apparel.costume,1,"conceptclub, hayali",49,apparel,apparel.costume,0.000593,False,-
+2053013565480109009,apparel.shoes.keds,1,"respect, strobbs, fassen",720,apparel,apparel.shoes,0.000586,False,-
+2053013560866374351,auto.accessories.radar,1,"ibox, neoline, sho-me",73,auto,auto.accessories,0.000582,True,seen
+2061717937420501730,,0,"hubert, akvafor, xiaomi",112,,,0.000576,True,seen
+2053013560530830019,electronics.camera.video,1,"gopro, sony, sjcam",93,electronics,electronics.camera,0.000565,True,seen
+2151564095713706619,,0,intex,17,,,0.000562,False,-
+2053013564599305123,sport.trainer,1,"housefit, domyos, sportelite",105,sport,sport.trainer,0.000562,True,seen
+2053013554960793975,appliances.kitchen.toster,1,"bosch, philips, vitek",132,appliances,appliances.kitchen,0.000552,True,seen
+2053013566478352393,,0,"mutant, beyond, maxler",510,,,0.000549,True,seen
+2053013553224352013,kids.dolls,1,"llorens, simba, barbie",734,kids,kids.dolls,0.000544,True,held_out
+2053013558131687989,,0,"kukmara, grillver, vinzer",76,,,0.000541,True,held_out
+2053013553912217915,,0,"kicx, pride, pioneer",239,,,0.000538,True,seen
+2053013554121933129,computers.components.cpu,1,"intel, amd, hpe",172,computers,computers.components,0.000538,True,seen
+2106075662325383725,kids.swing,1,"lorelli, joie, pituso",112,kids,kids.swing,0.000529,False,-
+2053013552469377249,,0,"mart, brateck, deluxe",289,,,0.000525,True,seen
+2053013562292437791,medicine.tools.tonometer,1,"omron, gamma, csmedica",29,medicine,medicine.tools,0.000512,True,seen
+2053013560312726199,furniture.living_room.chair,1,"lorelli, joie, bambola",873,furniture,furniture.living_room,0.000512,True,held_out
+2053013558316237377,furniture.kitchen.table,1,"bts, domini, mebelswow-rn",449,furniture,furniture.kitchen,0.000511,True,held_out
+2084217994270999025,,0,"x-game, airwheel, xiaomi",251,,,0.000507,True,seen
+2053013566067311601,,0,"janome, jaguar, bernina",84,,,0.000504,True,held_out
+2085718636156158307,,0,"brw, sv, satura",123,,,0.000501,True,seen
+2053013552427434207,,0,"xiaomi, rombica, apple",18,,,0.000500,True,seen
+2053013557066334713,,0,"brw, sv, bts",592,,,0.000490,True,seen
+2053013559901684381,furniture.kitchen.chair,1,"zeta, domini, barneo",625,furniture,furniture.kitchen,0.000486,True,seen
+2053013566243472379,accessories.wallet,1,"karya, petek, picard",614,accessories,accessories.wallet,0.000474,True,g20
+2053013554155487563,computers.components.motherboard,1,"gigabyte, asus, asrock",497,computers,computers.components,0.000467,True,seen
+2053013566453186567,,0,"maxler, natrol, now",123,,,0.000461,True,seen
+2090228401527849663,,0,"apple, xiaomi, powerplant",533,,,0.000460,True,held_out
+2053013553316626707,computers.ebooks,1,"pocketbook, amazon, ritmix",33,computers,computers.ebooks,0.000459,True,g20
+2053013563391345499,,0,"oral-b, philips, xiaomi",70,,,0.000456,True,held_out
+2053013562611204913,,0,"machaon, clever, rosmen",2738,,,0.000450,True,seen
+2053013554071601477,,0,"aerocool, thermaltake, delux",494,,,0.000447,True,seen
+2053013553257906447,kids.toys,1,"rastar, hb, silverlit",374,kids,kids.toys,0.000445,True,seen
+2053013558156853815,,0,"rondell, bergner, berghoff",786,,,0.000441,True,seen
+2053013555036291451,appliances.personal.scales,1,"scarlett, elenberg, polaris",119,appliances,appliances.personal,0.000439,True,g20
+2053013554004492609,computers.components.cooler,1,"deepcool, id-cooling, thermaltake",431,computers,computers.components,0.000436,True,seen
+2053013558492398155,,0,"xiaomi, hoco, axper",52,,,0.000431,True,held_out
+2164367422893589471,,0,"shell, bardahl, mobil",413,,,0.000430,True,seen
+2134905044833666047,auto.accessories.compressor,1,"denzel, magnetta, fubag",116,auto,auto.accessories,0.000411,True,held_out
+2053013554096767303,computers.components.power_supply,1,"aerocool, thermaltake, cougar",317,computers,computers.components,0.000410,True,seen
+2053013559515808389,,0,"bauer, ccm, botas",457,,,0.000406,True,held_out
+2053013557569651219,,0,"flight, veston, grape",259,,,0.000400,True,seen
+2137704926053138958,,0,"nike, can-am, tomfarr",86,,,0.000394,False,-
+2053013556110033341,,0,"bosch, dewalt, makita",145,,,0.000387,True,g20
+2096280601366626625,,0,"sparta, stels, matrix",220,,,0.000382,True,seen
+2053013556579795419,,0,"bertoni, chicco, alis",103,,,0.000378,True,seen
+2053013561243861733,,0,"sony, remax, dji",19,,,0.000374,True,seen
+2053013561453576945,,0,"xiaomi, roncato, delsey",661,,,0.000368,True,seen
+2053013563718501229,computers.components.cooler,1,"almacom, midea, ecocool",31,computers,computers.components,0.000348,True,held_out
+2053013553283072273,,0,"hasbro, magellan, stiga",794,,,0.000347,True,seen
+2053013558727279193,,0,"viviennesabo, pupa, bourjois",313,,,0.000342,True,seen
+2053013557343158789,construction.components.faucet,1,"decoroom, lemark, grohe",2370,construction,construction.components,0.000342,True,g20
+2053013552695869677,electronics.tablet,1,"wacom, huion, xp-pen",68,electronics,electronics.tablet,0.000341,True,seen
+2116907519078040377,apparel.shoes,1,"salamander, nexpero, legre",155,apparel,apparel.shoes,0.000333,True,seen
+2053013562082722579,,0,"deluxe, xiaomi, line",369,,,0.000329,True,seen
+2053013552989470973,,0,"svc, volta, rucelf",488,,,0.000329,True,seen
+2053013566411243525,,0,"bsn, mutant, maxler",246,,,0.000316,True,held_out
+2100064858975240628,furniture.kitchen.table,1,"ersport, genau, fengnix",12,furniture,furniture.kitchen,0.000313,True,seen
+2053013557544485393,,0,"yamaha, kurzweil, casio",183,,,0.000312,True,seen
+2053013554499420513,electronics.audio.acoustic,1,"sony, lg, samsung",57,electronics,electronics.audio,0.000310,True,seen
+2165087460176953468,auto.accessories.compressor,1,"chameleon, xiaomi, alca",48,auto,auto.accessories,0.000296,True,held_out
+2053013563215184719,,0,"kirkland, kativa, kerastase",502,,,0.000294,True,held_out
+2053013560086233771,construction.tools.pump,1,"magnetta, leo, pedrollo",1111,construction,construction.tools,0.000291,True,held_out
+2095518921321874323,furniture.living_room.cabinet,1,"sv, brw, satura",52,furniture,furniture.living_room,0.000287,True,seen
+2061717948493463814,,0,"toro, emsa, xiaomi",312,,,0.000286,True,seen
+2053013555413778833,,0,"polini, pituso, mibb",174,,,0.000280,True,seen
+2053013564674802599,sport.trainer,1,"housefit, sportelite, fitlux",62,sport,sport.trainer,0.000274,True,seen
+2127425440925614628,,0,"bosch, matrix, dwt",127,,,0.000273,True,seen
+2053013561185141473,,0,"dji, syma, fly",70,,,0.000273,True,held_out
+2053013560178508465,construction.tools.generator,1,"huter, magnetta, eurolux",247,construction,construction.tools,0.000269,True,held_out
+2053013559675191951,,0,"mart, brw, elenberg",245,,,0.000269,True,seen
+2055156924273394455,,0,"kolibri, rush, riviera",157,,,0.000268,True,held_out
+2119149008294249184,,0,,4,,,0.000265,False,-
+2134904835026190593,,0,"nika, bars, zimakrasavica",98,,,0.000253,True,seen
+2053013566562238479,,0,"elysium, wallberry, bravo",1327,,,0.000249,True,seen
+2053013554449088861,,0,"irbis, elari, andeks",8,,,0.000249,True,seen
+2053013558785999453,,0,"gracecole, cellio, drjart",217,,,0.000248,True,held_out
+2053013554692358509,,0,"redmond, kelli, maxwell",12,,,0.000248,True,seen
+2053013553115300101,,0,"silverlit, welly, bruder",883,,,0.000247,True,seen
+2053013558836331105,,0,"elizavecca, glamglow, purederm",562,,,0.000243,True,seen
+2053013561126421213,,0,sony,4,,,0.000241,True,seen
+2149484852091552186,,0,"lina, strong, saeshin",3,,,0.000236,False,-
+2053013558433677895,furniture.kitchen.table,1,"brw, sv, imperial",256,furniture,furniture.kitchen,0.000236,True,held_out
+2053013558282682943,,0,"ikea, ostamebel",23,,,0.000236,True,seen
+2096280538292683405,appliances.kitchen.kettle,1,"rondell, dauscher, vinzer",66,appliances,appliances.kitchen,0.000234,True,seen
+2053013552637149417,computers.peripherals.mouse,1,"x-game, hyperx, lenovo",253,computers,computers.peripherals,0.000234,True,seen
+2053013561780732677,furniture.bedroom.pillow,1,"belashoff, vegas, ikea",449,furniture,furniture.bedroom,0.000233,True,seen
+2053013560220451507,,0,"chicco, pituso, beisier",152,,,0.000230,True,seen
+2136221634460123799,,0,"tomfarr, fila, glasman",109,,,0.000227,False,-
+2053013566377689091,,0,"beyond, maxler, biotech",49,,,0.000227,True,seen
+2053013564154708873,,0,"cartier, ray-ban, machete",1440,,,0.000225,True,seen
+2071490004441367490,,0,"nutrex, mutant, s.a.n.",108,,,0.000222,True,seen
+2078957452669223168,,0,"pupa, ga-de, smashbox",674,,,0.000218,True,seen
+2079713978300236035,,0,"romana, appollo, rokids",181,,,0.000216,True,seen
+2090971680783466556,,0,"garrett, fisher, noktamakro",38,,,0.000216,True,seen
+2173216765583032544,apparel.shirt,1,"jordan, fila, sabyrzhanayrin",146,apparel,apparel.shirt,0.000208,False,-
+2053013560497275585,electronics.camera.photo,1,"canon, sony, nikon",253,electronics,electronics.camera,0.000208,True,seen
+2053013563307459413,,0,"kerasys, gkhair, wonderlab",799,,,0.000207,True,seen
+2053013554591695207,electronics.audio.acoustic,1,"yamaha, sony, peavey",356,electronics,electronics.audio,0.000206,True,held_out
+2053013561847841545,furniture.bedroom.blanket,1,"alvitek, ikea, belashoff",298,furniture,furniture.bedroom,0.000205,True,held_out
+2053013557452210699,,0,"erlit, radaway, triton",127,,,0.000203,True,seen
+2053013555120177537,appliances.kitchen.steam_cooker,1,"tefal, polaris, braun",31,appliances,appliances.kitchen,0.000202,True,seen
+2053013555438944659,,0,"caramelia, plitex, rosetta",164,,,0.000195,True,seen
+2053013565882762215,,0,"respect, baden, solostyle",408,,,0.000191,False,-
+2053013555178897795,,0,"redmond, panasonic, moulinex",38,,,0.000187,True,held_out
+2053013565362668491,apparel.shoes.keds,1,"nike, adidas, etor",181,apparel,apparel.shoes,0.000185,True,g20
+2059484599414685885,,0,"onlitop, domyos, casada",79,,,0.000182,True,held_out
+2109094148110811752,computers.notebook,1,"deepcool, trust, crown",24,computers,computers.notebook,0.000180,True,seen
+2053013554725912943,appliances.kitchen.coffee_grinder,1,"vitek, redmond, delonghi",57,appliances,appliances.kitchen,0.000179,True,held_out
+2095518906859913319,,0,"bosch, makita, crown",74,,,0.000177,True,seen
+2078957452635668734,,0,"coty, pupa, gosh",342,,,0.000176,True,held_out
+2059484387635888645,,0,"daisy, sunmi, ikkm",10,,,0.000176,True,held_out
+2053013557418656265,furniture.bathroom.toilet,1,"santeri, rosa, cersanit",369,furniture,furniture.bathroom,0.000172,True,seen
+2053013558802776671,,0,"bioderma, drjart, vichy",499,,,0.000172,True,seen
+2106075725441269865,,0,"xiaomi, hausmann, rozenbal",45,,,0.000170,True,seen
+2053013565127787455,apparel.shoes,1,"respect, etor, rooman",625,apparel,apparel.shoes,0.000170,False,-
+2053013558618227283,,0,"pupa, gosh, bourjois",1578,,,0.000169,True,seen
+2053013558861496931,,0,"babor, elizavecca, vichy",697,,,0.000169,True,held_out
+2053013559985570467,country_yard.cultivator,1,"huter, hyundai, viking",21,country_yard,country_yard.cultivator,0.000166,True,held_out
+2053013560413389501,,0,fujifilm,20,,,0.000162,True,held_out
+2100065069302809284,,0,"keter, fivestars, cifyurm",29,,,0.000162,True,held_out
+2053013561327747819,,0,"coleman, holiday, norfin",233,,,0.000162,True,seen
+2053013560463721151,,0,"continent, manfrotto, weifeng",105,,,0.000159,True,seen
+2099306010899383229,,0,"crown, bosch, alteco",64,,,0.000158,True,seen
+2089490106086851034,,0,"artmusical, murager, musicroom",17,,,0.000153,True,seen
+2127425375913902544,,0,"laston, zubr, ansmann",52,,,0.000152,True,seen
+2139150089359196199,accessories.bag,1,"stanley, stayer, dewalt",214,accessories,accessories.bag,0.000152,True,held_out
+2053013552737812719,stationery.cartrige,1,"hp, epson, canon",922,stationery,stationery.cartrige,0.000147,True,held_out
+2102307650380235197,,0,"pt-group, lux, broomer",76,,,0.000146,True,seen
+2053013558391734853,computers.desktop,1,"sv, dxracer, deluxe",77,computers,computers.desktop,0.000145,True,held_out
+2104564977229628393,,0,"lux, pt-group, atlant",176,,,0.000142,True,seen
+2116907504691576833,,0,"silverlit, rastar, hasbro",188,,,0.000140,True,g20
+2053013555380224399,,0,"sv, brw, nika",76,,,0.000139,True,held_out
+2135658542386905834,,0,"tomfarr, fila, weekend",204,,,0.000139,True,seen
+2053013558349791811,,0,"sv, bts, brw",266,,,0.000139,True,seen
+2053013561814287111,,0,"vladi, neposeda, alvitek",290,,,0.000136,True,held_out
+2053013563450065759,,0,"lucente, trollbeads, rosato",595,,,0.000135,True,held_out
+2146660887002349890,apparel.dress,1,"conceptclub, tomfarr, annaanna",277,apparel,apparel.dress,0.000135,True,seen
+2053013563483620193,,0,"sokolov, efremov, vega",164,,,0.000131,True,seen
+2090228413959766319,,0,"brw, sv, mebelgrad",66,,,0.000129,True,held_out
+2053013561529074421,,0,"theshinestonetrade, era, luazonlighting",95,,,0.000128,False,-
+2179887855134835524,,0,omabelle,35,,,0.000127,False,-
+2100825583029060150,apparel.jeans,1,,76,apparel,apparel.jeans,0.000127,False,-
+2152289064542273825,,0,"vihr, zubr, dwt",33,,,0.000126,False,-
+2075210504652981138,,0,"mersco, x-game, leefitness",39,,,0.000123,True,held_out
+2127425434894205468,construction.tools.painting,1,"bosch, stels, wagner",60,construction,construction.tools,0.000123,True,seen
+2061717948468297988,,0,"tramontina, victorinox, gerber",111,,,0.000123,True,seen
+2070747673266226092,,0,"pyrex, gipfel, tefal",160,,,0.000123,True,seen
+2088750507198775704,,0,"defender, huntkey, xiaomi",189,,,0.000122,True,seen
+2084218014168776941,,0,"qiangchi, romana, keter",136,,,0.000121,True,seen
+2055156895844401457,,0,"pasabahce, rcr, luminarc",179,,,0.000121,True,seen
+2162513074060264222,,0,"norfin, novatex, sasta",105,,,0.000119,False,-
+2053013564968403895,,0,"brw, kontinent, ikea",551,,,0.000119,True,held_out
+2084962304016777941,apparel.costume,1,"daneildesch, glasman",219,apparel,apparel.costume,0.000116,True,seen
+2053013557645148695,,0,"cort, squier, fender",270,,,0.000115,True,seen
+2053013556521075159,,0,"chicco, philips, momert",20,,,0.000114,True,seen
+2053013559767466645,,0,"sv, bts, brw",37,,,0.000110,True,held_out
+2127425439776375330,,0,"bosch, leica, condtrol",75,,,0.000109,True,held_out
+2127425433661080090,,0,"tv-shop, sun",5,,,0.000108,False,-
+2095518917320508073,,0,"kartal, solomon, basaran",173,,,0.000108,False,-
+2053013563366179673,,0,"jetpik, aquapick, waterpik",31,,,0.000107,True,held_out
+2152289023127715889,,0,"novline, element, seintex",120,,,0.000105,False,-
+2053013557225718275,,0,"gran-stone, smeg, omoikiri",1518,,,0.000105,True,seen
+2086471240800797129,apparel.trousers,1,"jordan, nike, daneildesch",56,apparel,apparel.trousers,0.000103,True,seen
+2053013560010736293,,0,"huter, carver, neva",15,,,0.000103,True,seen
+2053013552570040549,electronics.video.projector,1,"epson, viewsonic, byintek",131,electronics,electronics.video,0.000099,True,seen
+2089490116119625748,,0,"blenderbottle, s.a.n., syntrax",38,,,0.000098,True,seen
+2134905044766557181,appliances.environment.vacuum,1,"bosch, karcher, kolner",53,appliances,appliances.environment,0.000098,True,seen
+2134905045613805589,,0,"marcomenti, glasman",63,,,0.000097,True,held_out
+2125175529001713727,,0,"einhell, battipav, stayer",52,,,0.000097,True,seen
+2053013558005858861,,0,"tramontina, apollo, pintinox",287,,,0.000097,False,-
+2053013562753811257,,0,"lem, muqaba, ast",235,,,0.000093,True,seen
+2147123662791115686,,0,"luris, calligrata, gulliver",316,,,0.000093,False,-
+2053013559842964121,furniture.living_room.chair,1,"komfort-s, ikea, chairman",192,furniture,furniture.living_room,0.000092,True,held_out
+2053013561352913645,,0,"ferrino, bestway, xiaomi",262,,,0.000091,True,held_out
+2158174724725670855,,0,"redmond, polaris, scarlett",15,,,0.000090,False,-
+2055156924466332447,,0,"shimano, zemex, dam",406,,,0.000090,True,seen
+2053013562359546659,,0,"acuvue, alcon, dox",486,,,0.000089,True,held_out
+2059484599339188409,,0,"housefit, hp, fitlux",7,,,0.000088,True,seen
+2053013553887052089,,0,"sulu, profiko, visage",10,,,0.000088,True,held_out
+2053013561059312345,electronics.tablet,1,"apple, acer, lenovo",79,electronics,electronics.tablet,0.000088,True,seen
+2134904816839688395,,0,"luxvisage, qvs, gosh",211,,,0.000087,False,-
+2053013559440310913,sport.snowboard,1,"burton, ride, biwec",277,sport,sport.snowboard,0.000086,False,-
+2147846602826449803,,0,"russia, denzel, magnetta",45,,,0.000085,False,-
+2146660887094624580,apparel.jeans,1,"conceptclub, noppies, weekend",246,apparel,apparel.jeans,0.000085,True,seen
+2053013563248739153,,0,"gkhair, tsubaki, keune",469,,,0.000084,True,held_out
+2053013562560873263,,0,"machaon, aruna, devar",556,,,0.000084,True,seen
+2059484601444729123,,0,"peda, racer, honda",36,,,0.000083,True,seen
+2053013560841208525,,0,"navitel, garmin, prestigio",45,,,0.000083,True,seen
+2180736567012753620,,0,"tamiteks, witerra, arcodoro",168,,,0.000083,False,-
+2134905045102100487,furniture.kitchen.table,1,"kettler, stiga, startline",39,furniture,furniture.kitchen,0.000082,True,seen
+2070005009256284935,,0,"intex, bestway, romana",156,,,0.000082,True,seen
+2079713971606127501,,0,"gosh, pupa, smashbox",154,,,0.000081,True,held_out
+2055156924315337497,,0,"deeper, garmin, humminbird",31,,,0.000079,True,seen
+2053013552603594983,electronics.video.tv,1,"sony, lg, samsung",12,electronics,electronics.video,0.000078,True,seen
+2164478081568343037,,0,"medtextile, drfrei",23,,,0.000078,False,-
+2053013563768832881,,0,"bosch, electrolux, midea",33,,,0.000078,True,seen
+2097815753423061045,apparel.tshirt,1,"nike, goodloot, harley-davidson",220,apparel,apparel.tshirt,0.000076,False,-
+2053013558668558935,,0,"pupa, smashbox, ardell",67,,,0.000076,True,seen
+2053013565916316649,appliances.personal.massager,1,"vitek, maxwell, polaris",7,appliances,appliances.personal,0.000075,True,seen
+2053013557477376525,furniture.bathroom.bath,1,"triton, cersanit, domani-spa",275,furniture,furniture.bathroom,0.000075,True,seen
+2053013562149831447,furniture.universal.light,1,"lidonet, mantra, preciosa",686,furniture,furniture.universal,0.000075,True,seen
+2053013552502931683,computers.peripherals.camera,1,"logitech, defender, ritmix",55,computers,computers.peripherals,0.000073,True,seen
+2053013557099889147,furniture.bedroom.bed,1,"brw, sv, bts",276,furniture,furniture.bedroom,0.000073,True,seen
+2053013561604571899,,0,"internedoors, lesozavod, light",349,,,0.000073,True,seen
+2141229835995840847,,0,"bosch, makita, patriot",39,,,0.000072,True,seen
+2059484602216481097,,0,"mercury, motorguide, powertec",66,,,0.000072,True,seen
+2155812777791324581,,0,"huter, al-ko, husqvarna",30,,,0.000071,False,-
+2053013565748544479,apparel.shoes,1,"respect, rieker, baden",755,apparel,apparel.shoes,0.000071,True,held_out
+2053013560623104713,auto.accessories.parktronic,1,"parkmaster, erisson, pioneer",48,auto,auto.accessories,0.000071,True,seen
+2151563850841850061,,0,"ritmix, xiaomi, neoline",16,,,0.000071,False,-
+2135658542781170420,apparel.shoes,1,"kapika, pablosky, garvalin",569,apparel,apparel.shoes,0.000071,True,held_out
+2171876348610478994,apparel.shirt,1,"conceptclub, weekend, vilatte",116,apparel,apparel.shirt,0.000069,False,-
+2086471239416676686,,0,"greenway, travellight, coleman",80,,,0.000068,True,seen
+2053013559708746385,,0,"sv, brw, lubimyjdom",38,,,0.000068,True,seen
+2127425432411177496,,0,"serebro, pnb, cnd",561,,,0.000068,True,seen
+2080463777567867259,,0,"pupa, gosh, art-visage",389,,,0.000067,True,held_out
+2116907524572577889,apparel.shoes,1,"shagovita, garvalin, biomecanics",504,apparel,apparel.shoes,0.000067,False,-
+2090971686529663114,appliances.environment.vacuum,1,"bosch, airline, autovirazh",8,appliances,appliances.environment,0.000067,True,seen
+2053013566587404305,,0,"shimano, okuma, daiwa",297,,,0.000067,True,seen
+2125931803410694331,,0,"weekend, tomfarr, persona",174,,,0.000066,True,seen
+2110937189394154243,,0,"levenhuk, canon, celestron",86,,,0.000066,True,held_out
+2084962291626803333,,0,"finish, pupa, topface",126,,,0.000065,True,seen
+2053013559641637517,,0,"asm, pinskdrev, trevi",34,,,0.000065,True,seen
+2055156924407612189,accessories.bag,1,"flambeau, salmo, prologic",164,accessories,accessories.bag,0.000065,True,held_out
+2053013557930361385,,0,"tarkett, ivc, lg",52,,,0.000065,False,-
+2103807459595387724,,0,"collistar, garnier, vichy",252,,,0.000065,True,held_out
+2100064855133258156,apparel.shoes,1,"genau, ersport, onhillsport",7,apparel,apparel.shoes,0.000065,True,seen
+2053013557510930959,,0,"marshall, fender, peavey",126,,,0.000065,True,seen
+2136935916512478049,appliances.kitchen.kettle,1,"apollo, taller, hangzhoujindingimportexportcoltd",31,appliances,appliances.kitchen,0.000064,True,held_out
+2164598684107407750,,0,apple,2,,,0.000064,False,-
+2102305967893905931,,0,"sony, ritmix, fiio",53,,,0.000063,True,seen
+2079713983761220055,,0,"bestway, intex, smartrike",14,,,0.000063,True,held_out
+2053013562393101093,,0,"parallelkomiks, ast, komilfo",595,,,0.000063,True,seen
+2176851562834428674,construction.tools.welding,1,"esab, magnetta, matrix",35,construction,construction.tools,0.000062,False,-
+2053013558978937451,,0,"kabrita, nutricia, hipp",68,,,0.000062,True,seen
+2053013559348036219,sport.ski,1,"elan, volkl, maak",581,sport,sport.ski,0.000061,True,seen
+2146551904958677622,,0,"appollo, joerex, totalbox",60,,,0.000061,False,-
+2127425438190928416,,0,"krause, alumet, sibrteh",156,,,0.000061,True,held_out
+2053013565253616583,apparel.shoes.moccasins,1,"etor, greyder, respect",144,apparel,apparel.shoes,0.000059,True,seen
+2055909009252155819,,0,"luminarc, vega, puckator",357,,,0.000059,True,held_out
+2053013558593061457,,0,"pupa, ga-de, cailyn",465,,,0.000059,True,held_out
+2060981320581906480,,0,"fenix, nitecore, ansmann",236,,,0.000059,True,seen
+2053013560111399597,,0,"huter, bosch, carver",201,,,0.000059,False,-
+2086471240842740173,apparel.shirt,1,"dion, harley-davidson",234,apparel,apparel.shirt,0.000059,False,-
+2053013562871251777,,0,"welss, scarlett, touchbeauty",17,,,0.000058,False,-
+2053013556437189073,,0,"motorola, moonybaby, samsung",55,,,0.000058,True,seen
+2145727399348666855,,0,"maxler, geneticlabnutrition, nutrend",24,,,0.000058,True,seen
+2134904980736311929,electronics.clocks,1,"troyka, preciosa, toro",18,electronics,electronics.clocks,0.000058,False,-
+2080463777718862211,,0,"gosh, essence, smashbox",215,,,0.000056,True,seen
+2110937222638207897,,0,"akvaton, vako, opadiris",258,,,0.000055,False,-
+2126679654801604876,accessories.bag,1,ritmix,26,accessories,accessories.bag,0.000055,True,held_out
+2070005009382114061,apparel.underwear,1,"milavitsa, visavis, noppies",2210,apparel,apparel.underwear,0.000055,False,-
+2075962341748376288,,0,"crockid, dirkje, carters",265,,,0.000054,False,-
+2053013562644759347,,0,"miif, ast, eksmo",309,,,0.000054,True,held_out
+2162513070503494350,construction.tools.welding,1,"resanta, zubr, kolner",12,construction,construction.tools,0.000054,False,-
+2144356630513320518,,0,omabelle,55,,,0.000054,False,-
+2053013558072967729,,0,"pasabahce, tognana, tramontina",191,,,0.000053,True,held_out
+2105319819401232597,,0,"alesis, mapex, roland",106,,,0.000053,True,seen
+2053013557955527211,,0,"kronospan, tarkett, rezult",216,,,0.000052,True,seen
+2141355031935321056,stationery.cartrige,1,"barer, akvafor, xiaomi",60,stationery,stationery.cartrige,0.000051,True,seen
+2053013562250494749,,0,"gerat, febest",5022,,,0.000051,True,seen
+2053013562183385881,,0,"xiaomi, philips, toshiba",179,,,0.000051,True,seen
+2053013561495519987,,0,"houseofseasons, batik, erichkrause",205,,,0.000050,False,-
+2053013563332625239,,0,"gkhair, selective, kativa",65,,,0.000050,True,seen
+2146551843914777018,apparel.costume,1,"nike, jordan",20,apparel,apparel.costume,0.000050,False,-
+2053013564557362081,,0,"housefit, brumer, flexter",41,,,0.000049,False,-
+2053013562208551707,,0,gerat,241,,,0.000049,True,seen
+2053013561420022511,accessories.bag,1,"thule, roncato, xiaomi",350,accessories,accessories.bag,0.000049,True,seen
+2166064855264526831,apparel.jumper,1,"conceptclub, didistyle, persona",288,apparel,apparel.jumper,0.000047,False,-
+2142171269733286244,,0,"tonar, mora, rextor",40,,,0.000047,False,-
+2077453854185620383,appliances.kitchen.toster,1,"natrol, maxler, geneticlabnutrition",14,appliances,appliances.kitchen,0.000047,True,seen
+2094006184079000416,,0,"stagg, yamaha, brahner",82,,,0.000047,True,seen
+2134905039313961849,,0,"arsi, dearest, leaderkids",81,,,0.000045,True,seen
+2127425430859285014,,0,"serebro, pnb, evamosaic",71,,,0.000044,False,-
+2053013565824041955,apparel.shoes.sandals,1,"respect, rieker, greyder",333,apparel,apparel.shoes,0.000044,True,seen
+2053013561696846593,,0,"vegas, askona, ecotex",78,,,0.000044,True,held_out
+2141478391348462154,,0,"pupa, topface, luxvisage",81,,,0.000044,True,held_out
+2053013557385101831,,0,"cersanit, santek, sanita",519,,,0.000044,True,seen
+2135658543242543872,apparel.shoes,1,"kapika, garvalin, babybotte",119,apparel,apparel.shoes,0.000044,False,-
+2070747671722722162,,0,"brw, stendmebel, mebelazii",52,,,0.000042,True,held_out
+2116907507795361987,,0,"bosch, total, kolner",71,,,0.000042,True,held_out
+2179887839699796424,apparel.shoes,1,"columbia, greyder, salomon",146,apparel,apparel.shoes,0.000042,False,-
+2053013561747178243,,0,"ecotex, finezza, ikea",97,,,0.000042,True,seen
+2076715364204413467,,0,"carters, crockid, twins",417,,,0.000042,True,seen
+2053013559071212141,,0,"gerber, heinz, kabrita",43,,,0.000041,True,held_out
+2106075695351333719,,0,"eskar, natur, ikea",58,,,0.000041,True,held_out
+2134905045538308115,,0,hangover,12,,,0.000040,False,-
+2172371122509578610,apparel.shoes,1,"alpina, head, lange",212,apparel,apparel.shoes,0.000040,True,seen
+2162513070000177858,,0,"resanta, jasic, aurora",12,,,0.000039,False,-
+2145153815500816706,,0,"stanley, fubag, matrix",43,,,0.000039,False,-
+2053013561638126333,,0,,21,,,0.000038,False,-
+2113934850560885372,apparel.shoes.keds,1,"nike, shagovita, crosby",171,apparel,apparel.shoes,0.000038,True,seen
+2146430800990568867,,0,"kapousprofessional, garnier, loreal",355,,,0.000038,False,-
+2053013561302581993,,0,"outwell, naturehike, prologic",88,,,0.000038,True,seen
+2147123663017608108,apparel.glove,1,"everlast, leone, adidas",81,apparel,apparel.glove,0.000037,False,-
+2112418071384687332,,0,"celestron, meade, levenhuk",30,,,0.000037,False,-
+2069241409453425602,appliances.kitchen.grill,1,"demiray, obi, berghoff",51,appliances,appliances.kitchen,0.000037,True,seen
+2116907518801216297,,0,"aiko, technomax, valberg",90,,,0.000037,True,seen
+2053013559960404641,appliances.environment.vacuum,1,"stihl, dwt, ryobi",63,appliances,appliances.environment,0.000037,True,seen
+2053013566503518219,,0,"obi, cmi",3,,,0.000037,False,-
+2053013566277026813,apparel.belt,1,"petek, bond, tonybellucci",87,apparel,apparel.belt,0.000037,False,-
+2070005009172398851,,0,"boyscout, grillver, zeta",28,,,0.000037,False,-
+2116907524379639897,apparel.shoes,1,"shagovita, pablosky, garvalin",446,apparel,apparel.shoes,0.000036,True,seen
+2053013560061067945,country_yard.lawn_mower,1,"bosch, huter, hyundai",165,country_yard,country_yard.lawn_mower,0.000036,True,seen
+2053013562116277013,construction.tools.light,1,"mantra, xiaomi, eco",229,construction,construction.tools,0.000036,False,-
+2070747673358500784,,0,"polaris, apollo, bergner",37,,,0.000036,True,seen
+2053013552226107603,appliances.environment.fan,1,"elenberg, polaris, tefal",67,appliances,appliances.environment,0.000036,True,seen
+2159535974915244827,,0,"ccm, fischer, bauer",111,,,0.000034,False,-
+2110937143172923797,construction.tools.light,1,"xiaomi, ansmann, puckator",65,construction,construction.tools,0.000034,True,seen
+2144916515806248980,construction.tools.saw,1,"bosch, dewalt, dwt",57,construction,construction.tools,0.000034,True,held_out
+2171876326942704016,,0,"ngk, denso, bosch",71,,,0.000033,False,-
+2163212765890609705,,0,"omron, xiaomi",7,,,0.000033,False,-
+2135658359968236364,,0,"tega, stokke, dunya",46,,,0.000032,True,seen
+2098563450757186313,construction.tools.light,1,"philips, ultraflash, stanley",22,construction,construction.tools,0.000032,False,-
+2053013561663292159,,0,"fiesta, xiaomi, bonita",167,,,0.000032,True,seen
+2060981320548352046,,0,"naturehike, bestway, kovea",34,,,0.000031,True,seen
+2134905045253095435,sport.tennis,1,"head, babolat, wilson",195,sport,sport.tennis,0.000030,False,-
+2150829959453606568,,0,timson,3,,,0.000030,False,-
+2053013560035902119,,0,"bosch, makita, stihl",85,,,0.000030,True,seen
+2096280510920655375,construction.tools.saw,1,"makita, dewalt, metabo",16,construction,construction.tools,0.000029,True,held_out
+2071489994601529806,,0,"smeg, gipfel, jb",71,,,0.000029,True,held_out
+2137704922018218396,,0,"tomfarr, harley-davidson, conceptclub",101,,,0.000029,False,-
+2159649186167915110,,0,"total, zubr",5,,,0.000028,False,-
+2134905045328592909,,0,"wilson, mitre, adidas",64,,,0.000028,False,-
+2053013566310581247,,0,"imperia, peda, racer",33,,,0.000028,True,held_out
+2053013556546240985,,0,"chicco, gorenje, beurer",26,,,0.000027,True,held_out
+2134905045177597961,sport.tennis,1,"stiga, joerex, doublefish",45,sport,sport.tennis,0.000027,False,-
+2116907507954745551,,0,"bosch, metabo, alteco",20,,,0.000027,True,seen
+2127424806855902066,,0,"inglesina, chicco, stokke",71,,,0.000026,True,seen
+2098563440799908223,,0,"bosch, dewalt, wortex",37,,,0.000026,True,seen
+2074462942123786261,,0,"sis, nutrend, bombbar",138,,,0.000026,True,seen
+2078957452602114300,,0,"bourjois, topface, note",168,,,0.000025,True,seen
+2127424820051182462,apparel.sock,1,"chicco, cybex, bumbleride",58,apparel,apparel.sock,0.000025,False,-
+2110187395394568257,appliances.kitchen.refrigerators,1,"dometic, coolfort, ezetil",35,appliances,appliances.kitchen,0.000025,True,seen
+2095518921355428757,,0,"brw, mebelazii",19,,,0.000025,False,-
+2110937189033444097,accessories.bag,1,"ezetil, dometic, coleman",55,accessories,accessories.bag,0.000025,False,-
+2053013561982059281,,0,"mantra, preciosa, favourite",211,,,0.000025,True,held_out
+2075210506573972478,,0,"vega, karya, petek",49,,,0.000024,True,seen
+2061717948367634684,,0,"leatherman, bessey, gerber",35,,,0.000024,True,held_out
+2149484526546452752,apparel.trousers,1,"conceptclub, weekend, persona",148,apparel,apparel.trousers,0.000024,False,-
+2175419524847763461,,0,"dremel, bosch, dwt",49,,,0.000024,False,-
+2053013555657048481,,0,"stiga, next, joerex",43,,,0.000024,False,-
+2186437842094261028,apparel.jumper,1,"catimini, blueseven, dirkje",28,apparel,apparel.jumper,0.000023,False,-
+2053013558559507023,,0,"pupa, gosh, note",233,,,0.000023,True,seen
+2071489994693804498,,0,"gipfel, inhouse, rondell",49,,,0.000023,True,held_out
+2134905035589419799,,0,"norfin, prologic, novatex",107,,,0.000023,True,held_out
+2185524688778691138,appliances.kitchen.fryer,1,clatronic,1,appliances,appliances.kitchen,0.000023,False,-
+2053013565589160919,,0,"respect, greyder, rieker",71,,,0.000023,False,-
+2175419595093967522,,0,"agl, yema, masei",119,,,0.000023,True,seen
+2105319817211805903,,0,"meinl, stagg, remo",81,,,0.000023,True,seen
+2145727399558382059,,0,"bsn, cellucor, s.a.n.",59,,,0.000023,True,held_out
+2119910569631810087,,0,"crown, bosch, dwt",56,,,0.000022,False,-
+2053013558643393109,,0,"smashbox, vt, lorealparis",16,,,0.000022,True,seen
+2053013562451821351,,0,"lingua, eksmo",69,,,0.000022,False,-
+2187707789055361298,construction.tools.screw,1,"bosch, blackdecker, kolner",12,construction,construction.tools,0.000021,False,-
+2090228413380952337,apparel.underwear,1,"milavitsa, visavis, obsessive",322,apparel,apparel.underwear,0.000021,True,seen
+2094006249627582860,accessories.umbrella,1,"fabretti, xiaomi, hoco",37,accessories,accessories.umbrella,0.000021,True,held_out
+2053013558098133555,,0,"ikea, luminarc, koopman",181,,,0.000020,True,seen
+2125175570022007765,,0,"tomfarr, hayali, weekend",26,,,0.000020,False,-
+2181922917904810326,,0,"dewalt, dwt, stanley",31,,,0.000020,False,-
+2110937223082804123,furniture.living_room.cabinet,1,"vako, akvaton, alterna",145,furniture,furniture.living_room,0.000020,False,-
+2100065080828756704,auto.accessories.winch,1,"t-max, denzel",19,auto,auto.accessories,0.000020,True,seen
+2140784658734907686,apparel.shoes,1,nike,29,apparel,apparel.shoes,0.000020,False,-
+2053013562325992225,,0,"avizor, alcon, optiplus",15,,,0.000019,True,seen
+2110187392055903187,,0,"bestway, prologic, norfin",12,,,0.000019,True,seen
+2171876346882425704,,0,carfashion,12,,,0.000019,False,-
+2145603402644587402,,0,"levenhuk, bresser, oitez",20,,,0.000019,False,-
+2159419215583380463,,0,"conceptclub, noryalli, weekend",32,,,0.000019,False,-
+2075962341790319330,,0,"crockid, carters, noppies",230,,,0.000019,False,-
+2116907525235277959,sport.bicycle,1,"xiaomi, bafang, eltreco",8,sport,sport.bicycle,0.000019,False,-
+2156501936323428882,,0,"drjart, yvesrocher, organicshop",243,,,0.000019,False,-
+2141478391264576072,,0,"luxvisage, gosh, pupa",148,,,0.000018,True,seen
+2058719826188173878,,0,"tamiteks, witerra, lenta",7,,,0.000018,False,-
+2060981320481243178,,0,"naturehike, optimus, kovea",34,,,0.000017,True,seen
+2180736540135654014,,0,hohner,25,,,0.000017,False,-
+2173325534287627249,apparel.costume,1,"hayali, conceptclub, annaanna",24,apparel,apparel.costume,0.000017,False,-
+2069241407767315312,apparel.scarf,1,"fabretti, conceptclub",54,apparel,apparel.scarf,0.000016,False,-
+2059484599456628927,,0,"ersport, arms",4,,,0.000016,False,-
+2098563448148329133,,0,"mima, roxy, moon",65,,,0.000016,False,-
+2055909011886178857,,0,patriot,1,,,0.000016,False,-
+2179887840530268640,apparel.shoes,1,"greyder, columbia, salomon",51,apparel,apparel.shoes,0.000016,False,-
+2059484599372742843,,0,,1,,,0.000015,False,-
+2146660887346282824,apparel.tshirt,1,"goodloot, nike, harley-davidson",145,apparel,apparel.tshirt,0.000015,False,-
+2053013566537072653,kids.swing,1,"redford, olsa, obi",36,kids,kids.swing,0.000015,True,held_out
+2149939352476582010,,0,polaris,2,,,0.000014,False,-
+2053013559406756479,sport.snowboard,1,"burton, ride",90,sport,sport.snowboard,0.000014,False,-
+2160098698049093979,,0,"bosch, zubr, stanley",15,,,0.000014,False,-
+2053013565857596389,apparel.shoes.ballet_shoes,1,"respect, caprice, spur",70,apparel,apparel.shoes,0.000014,False,-
+2058719829233238746,,0,joerex,3,,,0.000014,False,-
+2166064674305475225,,0,"yamaha, stagg, gewa",37,,,0.000014,False,-
+2116907525201723525,,0,"tacx, btwin, m-wave",14,,,0.000014,False,-
+2098563460336976001,construction.tools.pump,1,"intex, bestway, stermay",17,construction,construction.tools,0.000014,False,-
+2146430800906682785,,0,"concept, kapous, ollin",52,,,0.000014,False,-
+2053013563273904979,,0,"gosh, klorane, keune",16,,,0.000014,True,held_out
+2124430574616576362,,0,technogym,11,,,0.000013,True,seen
+2155114825741500949,,0,"blueseven, reima, dirkjebabywear",62,,,0.000013,False,-
+2059484601981600061,country_yard.furniture.hammok,1,"ventara, palisad, maclay",10,country_yard,country_yard.furniture,0.000013,False,-
+2150829948548416122,construction.tools.soldering,1,"zubr, stayer, matrix",26,construction,construction.tools,0.000013,False,-
+2075210506532029436,,0,"karya, petek",22,,,0.000013,False,-
+2186437842832458550,apparel.jumper,1,"blueseven, dirkje, noopies",26,apparel,apparel.jumper,0.000013,False,-
+2053013556403634639,,0,"motorola, vtech, philips",10,,,0.000012,True,seen
+2053013559138321009,,0,"anon, ccm, alpina",173,,,0.000012,False,-
+2116907524295753813,apparel.shoes.keds,1,"pablosky, nike, jordan",80,apparel,apparel.shoes,0.000012,False,-
+2060981320514797612,,0,"regatta, yamaguchi, koopman",31,,,0.000012,False,-
+2171876361721872578,apparel.costume,1,"burton, dcshoes, quiksilver",111,apparel,apparel.costume,0.000012,False,-
+2172371118332051820,apparel.shoes,1,"burton, ride",123,apparel,apparel.shoes,0.000012,False,-
+2053013555782877609,sport.bicycle,1,"stels, giant, torrent",126,sport,sport.bicycle,0.000011,True,held_out
+2078957461921858354,,0,"carters, crockid, noppies",143,,,0.000011,False,-
+2070004998778912979,,0,"pyrex, gipfel, bergner",38,,,0.000011,False,-
+2086471225382536008,,0,"komfort-s, stolplit, xiaomi",31,,,0.000011,True,seen
+2126679652444405974,,0,"prologic, berkley, cralusso",83,,,0.000011,False,-
+2181922978520891990,,0,"bosch, condtrol, stanley",13,,,0.000011,False,-
+2156718775112565355,,0,bts,1,,,0.000011,False,-
+2176851562641490686,,0,"prosperplast, idealspaten, palisad",10,,,0.000010,False,-
+2173216763896922288,apparel.shirt,1,"sabyrzhanayrin, hayali, fila",102,apparel,apparel.shirt,0.000010,False,-
+2090971680481476652,,0,"genlog, prologic, dam",43,,,0.000010,False,-
+2187707856793371188,,0,stanley,6,,,0.000010,False,-
+2053013553459233053,,0,"elf, zic, s-oil",56,,,0.000010,True,seen
+2166064333434388927,,0,"denon, pioneer, pro-ject",19,,,0.000010,False,-
+2166773308459057374,,0,"evrodetal, lux, atlant",13,,,0.000010,False,-
+2079713982830084515,,0,"wehncke, norfin, sledopyt",18,,,0.000010,False,-
+2116907525143003265,sport.bicycle,1,"nitecore, author, sigma",15,sport,sport.bicycle,0.000010,True,held_out
+2141478496122176368,,0,"kapous, elite, meizer",27,,,0.000010,False,-
+2053013559935238815,,0,"bosch, viking, al-ko",15,,,0.000009,True,held_out
+2053013565329114057,apparel.shoes.slipons,1,"greyder, rieker, nexpero",92,apparel,apparel.shoes,0.000009,False,-
+2053013565446554575,apparel.shoes.keds,1,"spur, adidas, nike",50,apparel,apparel.shoes,0.000009,True,held_out
+2060237588744111062,,0,steelflex,3,,,0.000009,False,-
+2053013557695480347,,0,"knauf, tytan, grandvictory",55,,,0.000009,True,seen
+2126679657276244294,,0,"fitchbaby, lorelli, fisherprice",5,,,0.000009,False,-
+2090971685539807320,,0,"intex, bestway",10,,,0.000009,False,-
+2053013565413000141,apparel.shoes.slipons,1,"respect, tamaris, caprice",47,apparel,apparel.shoes,0.000009,False,-
+2053013561914950413,,0,"arua, ecotex, ikea",16,,,0.000009,False,-
+2155241212938814273,,0,"kapousprofessional, studioprofessional",18,,,0.000009,False,-
+2166064779414732801,,0,"gamma, bionime",2,,,0.000009,False,-
+2082717806897398246,,0,"bestway, intex",15,,,0.000009,False,-
+2171876348702753684,apparel.skirt,1,"conceptclub, weekend, omero",101,apparel,apparel.skirt,0.000009,False,-
+2106830258215846573,,0,"grohe, gross, genebre",108,,,0.000008,False,-
+2135658542101693154,sport.snowboard,1,"thule, atlant, evrodetal",11,sport,sport.snowboard,0.000008,False,-
+2147123662858224552,auto.accessories.anti_freeze,1,"wurth, ravenol",9,auto,auto.accessories,0.000008,False,-
+2053013565681435611,apparel.shoes.sandals,1,"respect, rieker, nike",120,apparel,apparel.shoes,0.000008,False,-
+2181922918508790116,,0,"dewalt, stanley, dwt",12,,,0.000008,False,-
+2127425270821421370,,0,"duo, lunkerhunt, madcat",96,,,0.000008,False,-
+2162513024617808683,,0,"elite, riche, qvs",5,,,0.000008,False,-
+2151564008329576933,,0,"tontarelli, tramontina, polaris",10,,,0.000007,False,-
+2059484602015154495,country_yard.furniture.bench,1,"makarena, interlink, obi",6,country_yard,country_yard.furniture,0.000007,False,-
+2166064797106307229,sport.trainer,1,"everlast, inswim",4,sport,sport.trainer,0.000007,False,-
+2174721075571589819,,0,sensis,8,,,0.000007,False,-
+2053013560581161671,auto.accessories.compressor,1,"chameleon, berkut, kolner",14,auto,auto.accessories,0.000007,True,held_out
+2187707857414128194,,0,stanley,10,,,0.000007,False,-
+2134905041696326587,,0,"omabelle, tomfarr, gaissina",10,,,0.000007,False,-
+2116907524337696855,apparel.shoes.keds,1,"pablosky, garvalin, shagovita",115,apparel,apparel.shoes,0.000007,False,-
+2141355067922449282,,0,"bosch, leica, stanley",19,,,0.000007,False,-
+2075962323838697472,kids.skates,1,"onlitop, ferrari, penny",19,kids,kids.skates,0.000006,True,held_out
+2171876313638371452,furniture.living_room.cabinet,1,ikea,90,furniture,furniture.living_room,0.000006,False,-
+2163334578259886795,apparel.shoes,1,nanga,3,apparel,apparel.shoes,0.000006,False,-
+2186437664792641850,,0,"michelin, shinko",30,,,0.000006,False,-
+2091727629378912491,,0,"arena, milavitsa, tyr",195,,,0.000006,False,-
+2160912607672795565,,0,"jupiter, stagg, yamaha",13,,,0.000006,False,-
+2146660886926852416,,0,"noppies, nike, puma",56,,,0.000006,False,-
+2180736592824501056,,0,"realflame, electrolux",9,,,0.000006,False,-
+2053013559222207091,,0,"head, fizan, atomic",66,,,0.000005,False,-
+2053013559255761525,sport.ski,1,"anon, julbo, alpina",47,sport,sport.ski,0.000005,False,-
+2053013565706601437,apparel.shoes.moccasins,1,"salamander, spur, caprice",27,apparel,apparel.shoes,0.000005,False,-
+2116907524262199379,apparel.shoes,1,"shagovita, garvalin, pablosky",288,apparel,apparel.shoes,0.000005,False,-
+2090971680431145002,,0,"prologic, ronthompson, mad",24,,,0.000005,False,-
+2182780429113753770,,0,"condtrol, bosch",4,,,0.000005,False,-
+2053013557737423389,,0,"finish, weber-vetonit, tytan",22,,,0.000005,False,-
+2181922923097358794,,0,"paiste, sabian",31,,,0.000005,False,-
+2181922982354485892,sport.ski,1,columbia,7,sport,sport.ski,0.000005,False,-
+2146306510567768475,,0,"triumph, triumphtree, kaemingk",16,,,0.000005,False,-
+2145727399449330153,,0,"maxler, nutrend, bsn",16,,,0.000005,False,-
+2060237591176806498,,0,"palisad, obi",8,,,0.000005,False,-
+2076715364279910943,,0,crockid,52,,,0.000004,False,-
+2158174729414901910,,0,"berber, fea, globex",20,,,0.000004,False,-
+2053013565152953281,apparel.shoes.step_ins,1,"greyder, nike, rieker",24,apparel,apparel.shoes,0.000004,False,-
+2150829657950257794,,0,"erlit, domani-spa",22,,,0.000004,False,-
+2136389354015162499,apparel.shoes.sandals,1,"garvalin, biomecanics, pablosky",112,apparel,apparel.shoes,0.000004,False,-
+2137134549706998477,apparel.shoes.moccasins,1,"pablosky, garvalin, minimen",92,apparel,apparel.shoes,0.000004,False,-
+2116907524530634847,apparel.shoes,1,"shagovita, pablosky, tesoro",99,apparel,apparel.shoes,0.000004,False,-
+2138568472580325973,sport.bicycle,1,"thule, peruzzo, lux",19,sport,sport.bicycle,0.000003,False,-
+2078957461947024180,apparel.tshirt,1,"crockid, carters, noppies",80,apparel,apparel.tshirt,0.000003,False,-
+2160912655915679819,,0,"arena, cobra, tyr",23,,,0.000003,False,-
+2053013565194896323,apparel.shoes.sandals,1,"respect, spur, rieker",38,apparel,apparel.shoes,0.000003,False,-
+2179887863137566752,,0,"terminus, dvin",19,,,0.000003,False,-
+2159535995811266819,apparel.glove,1,fabretti,29,apparel,apparel.glove,0.000003,False,-
+2053013557787755041,,0,"alinex, basf, heidelbergcement",18,,,0.000003,False,-
+2182779801528435624,,0,"bosch, vihr",4,,,0.000003,False,-
+2182780329306096562,apparel.trousers,1,"conte, omero",92,apparel,apparel.trousers,0.000003,False,-
+2142047355153678986,,0,"waspo, aolais, cobra",15,,,0.000003,False,-
+2136389353511846005,apparel.shoes.sandals,1,"pablosky, garvalin, agatharuizdelaprada",212,apparel,apparel.shoes,0.000003,False,-
+2109094161893294334,apparel.costume,1,aivengo,23,apparel,apparel.costume,0.000003,False,-
+2163334577303585455,apparel.shoes,1,nanga,6,apparel,apparel.shoes,0.000003,False,-
+2100065069009208002,,0,"zebratoys, romana, palplay",4,,,0.000003,False,-
+2053013564523807647,sport.trainer,1,"renegade, kettler, leco",7,sport,sport.trainer,0.000002,False,-
+2079713978711277851,apparel.shoes,1,greyder,13,apparel,apparel.shoes,0.000002,False,-
+2186437187866722802,,0,"bosch, dremel, ryobi",10,,,0.000002,False,-
+2173216776639218138,,0,"ccm, madguy",46,,,0.000002,False,-
+2053013561889784587,furniture.bedroom.blanket,1,ecotex,1,furniture,furniture.bedroom,0.000002,False,-
+2076715364237967901,apparel.shorts,1,"crockid, carters, noppies",87,apparel,apparel.shorts,0.000002,False,-
+2116907524488691805,apparel.shoes.keds,1,"garvalin, shagovita, pablosky",82,apparel,apparel.shoes,0.000002,False,-
+2156066252290785356,apparel.glove,1,"scoyco, five, inflame",14,apparel,apparel.glove,0.000002,False,-
+2150829923885908490,,0,pt-group,24,,,0.000002,False,-
+2075962341706433246,,0,crockid,6,,,0.000002,False,-
+2145727308156108933,,0,"kaemingk, triumph, edelman",14,,,0.000002,False,-
+2175419595697947312,,0,"ccm, fischer",40,,,0.000001,False,-
+2079713979038433581,apparel.shoes,1,greyder,7,apparel,apparel.shoes,0.000001,False,-
+2158174784544834196,,0,"scoyco, helstons",36,,,0.000001,False,-
+2166064863317590601,,0,prestiz,2,,,0.000001,False,-
+2174838742978659061,,0,startlineplay,1,,,0.000001,False,-
+2159536004787077583,,0,milavitsa,1,,,0.000001,False,-
+2088750570935419494,construction.tools.painting,1,"wortex, crown",3,construction,construction.tools,0.000001,False,-
+2155114836386644747,apparel.shirt,1,noppies,8,apparel,apparel.shirt,0.000001,False,-
+2134904982346924669,electronics.clocks,1,irit,1,electronics,electronics.clocks,0.000001,False,-
+2053013559322870393,,0,"fischer, marker",14,,,0.000001,False,-
+2110187395688169553,apparel.skirt,1,"sly, aivengo",60,apparel,apparel.skirt,0.000001,False,-
+2053013556135199167,construction.tools.welding,1,"laston, kolner, telwin",5,construction,construction.tools,0.000001,False,-
+2112418215870071678,,0,akvarel,1,,,0.000001,False,-
+2171876324795220314,,0,"startrading, startradingabsvecia",7,,,0.000001,False,-
+2110937219005940617,apparel.trousers,1,sly,17,apparel,apparel.trousers,0.000001,False,-
+2110187395755278421,,0,"sly, aivengo",101,,,0.000001,False,-
+2146430820443751321,apparel.shoes.ballet_shoes,1,"pablosky, garvalin",48,apparel,apparel.shoes,0.000001,False,-
+2164478103445832281,apparel.shoes,1,"nanga, sterntaler",39,apparel,apparel.shoes,0.000001,False,-
+2076715358323998979,,0,"vega, merelani",11,,,0.000001,False,-
+2137134548792640183,apparel.shoes.moccasins,1,pablosky,7,apparel,apparel.shoes,0.000001,False,-
+2164478104343413363,apparel.shoes,1,"nanga, sterntaler",39,apparel,apparel.shoes,0.000000,False,-
+2090971675423146874,,0,x-game,9,,,0.000000,False,-
+2155114835690390267,apparel.shirt,1,noppies,5,apparel,apparel.shirt,0.000000,False,-
+2053013565505274835,apparel.shoes.espadrilles,1,"rieker, spur",8,apparel,apparel.shoes,0.000000,False,-
+2110187395721723987,apparel.costume,1,,14,apparel,apparel.costume,0.000000,False,-
+2187707861038006932,,0,catimini,16,,,0.000000,False,-
+2053013555690602915,,0,"bestway, intex",4,,,0.000000,False,-
+2053013560388223675,apparel.sock,1,,1,apparel,apparel.sock,0.000000,False,-
+2053013559289315959,apparel.shoes,1,"lange, fischer, alpina",16,apparel,apparel.shoes,0.000000,False,-
+2070747685681365440,,0,koopman,1,,,0.000000,False,-
+2110937221648352149,apparel.trousers,1,aivengo,18,apparel,apparel.trousers,0.000000,False,-
+2110937217663763331,apparel.jacket,1,"aivengo, sly",11,apparel,apparel.jacket,0.000000,False,-
+2053013564699968425,,0,"romana, appollo, kampfer",4,,,0.000000,False,-
+2104564977263182827,,0,omabelle,1,,,0.000000,False,-
+2110937218225800069,apparel.dress,1,"sly, aivengo",54,apparel,apparel.dress,0.000000,False,-
+2110937219442148235,,0,aivengo,12,,,0.000000,False,-
+2184831680924091011,,0,,1,,,0.000000,False,-
+2110187395788832855,apparel.shirt,1,aivengo,6,apparel,apparel.shirt,0.000000,False,-
+2086471233100054624,sport.tennis,1,,1,sport,sport.tennis,0.000000,False,-
+2053013559381590653,apparel.shoes,1,"burton, ride",9,apparel,apparel.shoes,0.000000,False,-
+2146551844904632788,apparel.tshirt,1,nike,11,apparel,apparel.tshirt,0.000000,False,-
+2135658545893344074,,0,solarstorm,4,,,0.000000,False,-
+2135658545767514950,apparel.costume,1,tyr,1,apparel,apparel.costume,0.000000,False,-
+2150829667932701348,,0,mapei,27,,,0.000000,False,-
+2053013555724157349,sport.bicycle,1,"tailg, zpao, bafang",12,sport,sport.bicycle,0.000000,False,-
+2164367423673730033,apparel.shoes,1,ride,1,apparel,apparel.shoes,0.000000,False,-
+2160912616539554409,,0,alinapaint,9,,,0.000000,False,-
+2162513044893073459,,0,babylisspro,1,,,0.000000,False,-
