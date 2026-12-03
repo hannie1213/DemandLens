@@ -133,7 +133,13 @@ def plot_category_concentration(rows: list[dict], out_dir: Path) -> None:
             ax1.annotate(f"{s:.1f}%", (xi, p), ha="center", va="bottom", fontsize=8)
 
     fig.legend(loc="upper right")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0.04, 1, 1])
+    fig.text(
+        0.5, 0.01,
+        "Note: categories with an empty category_code are labelled by the last "
+        "6 digits of their id.",
+        ha="center", va="bottom", fontsize=8, color="0.35",
+    )
     fig.savefig(out_dir / "eda_category_concentration.png", dpi=130, bbox_inches="tight")
 
 
@@ -160,6 +166,43 @@ def plot_zero_purchase(rows: list[dict], out_dir: Path) -> None:
         ax.annotate(f"{rv:.1f}%", (xi, rv), ha="center", va="bottom", fontsize=8)
     fig.tight_layout()
     fig.savefig(out_dir / "eda_zero_purchase.png", dpi=130, bbox_inches="tight")
+
+
+# --------------------------------------------------------------------------- #
+# Zero-purchase check — real zero vs collection gap (console only, no figure)
+# --------------------------------------------------------------------------- #
+def check_zero_purchase(rows: list[dict]) -> None:
+    """Print evidence for real-zero vs collection-gap (task-book T4 item 2)."""
+    info = category_info(rows)
+    all_dates = sorted({r["date"] for r in rows})
+    by_cat = defaultdict(dict)
+    day_tot = defaultdict(int)
+    for r in rows:
+        by_cat[r["category_id"]][r["date"]] = r
+        day_tot[r["date"]] += r["purchase"]
+    median_day = float(np.median(list(day_tot.values())))
+
+    print(
+        f"[zero-purchase] window days={len(all_dates)}; "
+        f"median daily purchase (all cats)={median_day:.0f}"
+    )
+    for cid, d in by_cat.items():
+        label = short_label(cid, info[cid]["code"])
+        zero_dates = sorted(dt for dt, r in d.items() if r["purchase"] == 0)
+        missing = [dt for dt in all_dates if dt not in d]
+        mean_p = np.mean([r["purchase"] for r in d.values()])
+        print(
+            f"  {label:<12} rows={len(d)}/{len(all_dates)} missing={len(missing)} "
+            f"zero_days={len(zero_dates)} mean={mean_p:.1f} "
+            f"poisson_zero%={100 * np.exp(-mean_p):.1f}"
+        )
+        for dt in zero_dates:
+            r = d[dt]
+            kind = "possible gap" if r["views"] == 0 and r["cart"] == 0 else "real zero"
+            print(
+                f"    {dt} {dt.strftime('%a')} views={r['views']} cart={r['cart']} "
+                f"day_total={day_tot[dt]} -> {kind}"
+            )
 
 
 # --------------------------------------------------------------------------- #
@@ -194,6 +237,28 @@ def plot_weekday(rows: list[dict], out_dir: Path) -> None:
     fig.tight_layout()
     fig.savefig(out_dir / "eda_weekday.png", dpi=130, bbox_inches="tight")
 
+    argmax = int(np.argmax(purchase))
+    argmin = int(np.argmin(purchase))
+    print("highest mean daily purchase: %s = %.0f" % (WEEKDAYS[argmax], purchase[argmax]))
+    print("lowest  mean daily purchase: %s = %.0f" % (WEEKDAYS[argmin], purchase[argmin]))
+    print("max/min ratio: %.2fx" % (purchase[argmax] / purchase[argmin]))
+
+    # Robustness: exclude the 2019-10-04 Friday spike and recompute the spread.
+    day_purchase = defaultdict(int)
+    for r in rows:
+        day_purchase[r["date"]] += r["purchase"]
+    spike = date(2019, 10, 4)
+    fri_no_spike = (per[4]["purchase"] - day_purchase[spike]) / (n_days[4] - 1)
+    purchase2 = purchase.copy()
+    purchase2[4] = fri_no_spike
+    argmax2 = int(np.argmax(purchase2))
+    argmin2 = int(np.argmin(purchase2))
+    print(
+        "excl 10-04 spike: highest %s = %.0f, lowest %s = %.0f, ratio %.2fx"
+        % (WEEKDAYS[argmax2], purchase2[argmax2], WEEKDAYS[argmin2], purchase2[argmin2],
+           purchase2[argmax2] / purchase2[argmin2])
+    )
+
 
 # --------------------------------------------------------------------------- #
 # Plot 4 — trend
@@ -218,6 +283,17 @@ def plot_trend(rows: list[dict], out_dir: Path) -> None:
     ax.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(out_dir / "eda_trend.png", dpi=130, bbox_inches="tight")
+
+    half = len(purchase) // 2
+    first_mean = purchase[:half].mean()
+    second_mean = purchase[half:].mean()
+    print("first-half mean: %.0f" % first_mean)
+    print("second-half mean: %.0f" % second_mean)
+    print("change: %+.1f%%" % ((second_mean - first_mean) / first_mean * 100.0))
+    first_week = purchase[:7].mean()
+    last_week = purchase[-7:].mean()
+    print("first-week mean: %.0f" % first_week)
+    print("last-week  mean: %.0f" % last_week)
 
 
 # --------------------------------------------------------------------------- #
@@ -245,7 +321,12 @@ def plot_funnel(rows: list[dict], out_dir: Path) -> None:
     ]
     for yi, v, rt in zip(y, values, stage_ratios):
         ax.annotate(f"{v:,}{rt}", (v, yi), va="center", ha="left", fontsize=9)
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0.04, 1, 1])
+    fig.text(
+        0.5, 0.01,
+        "Log axis; event-count ratios, not unique-user conversion.",
+        ha="center", va="bottom", fontsize=8, color="0.35",
+    )
     fig.savefig(out_dir / "eda_funnel.png", dpi=130, bbox_inches="tight")
 
 
@@ -271,6 +352,7 @@ def run_all(csv_path, dev_start: str, dev_end: str, out_dir) -> None:
 
     plot_category_concentration(rows, out_dir)
     plot_zero_purchase(rows, out_dir)
+    check_zero_purchase(rows)
     plot_weekday(rows, out_dir)
     plot_trend(rows, out_dir)
     plot_funnel(rows, out_dir)
