@@ -1,7 +1,8 @@
 lookback,model,target,events,params,n_seen,mae_seen,imp_A_seen,wape_seen,med_cat_imp_A_seen,share_beat_A_seen,n_held,mae_held,imp_A_held,wape_held,med_cat_imp_A_held,share_beat_A_held,selected_on_product_home
 7,baseline_A,-,none,{},656,271.6845,0.0000,0.4019,0.0000,0.0000,280,142.2143,0.0000,0.5701,0.0000,0.0000,False
 7,baseline_B,-,none,{},656,271.6845,0.0000,0.4019,0.0000,0.0000,280,142.2143,0.0000,0.5701,0.0000,0.0000,False
-7,tree,relative,input,"{""max_depth"": 5, ""min_samples_leaf"": 10}",656,274.2962,-0.0096,0.4058,-0.0111,0.0701,280,143.8433,-0.0115,0.5766,-0.0102,0.1214,True
+7,final,logratio,input,"{""base_model"": ""linear"", ""shrink_weight"": 0.1}",656,270.1393,0.0057,0.3996,0.0113,0.8750,280,141.3650,0.0060,0.5667,0.0114,0.8571,True
+7,linear,logratio,input,{},656,312.2126,-0.1492,0.4618,0.1036,0.8079,280,138.8852,0.0234,0.5567,0.1031,0.7857,False
 14,ada,relative,input,"{""learning_rate"": 0.05, ""max_depth"": 3, ""n_estimators"": 100}",656,268.9939,0.0099,0.3979,0.0131,0.8293,280,140.6483,0.0110,0.5638,0.0136,0.8429,False
 14,baseline_A,-,none,{},656,271.6845,0.0000,0.4019,0.0000,0.0000,280,142.2143,0.0000,0.5701,0.0000,0.0000,False
 14,baseline_B,-,none,{},656,298.0404,-0.0970,0.4409,0.0000,0.4817,280,148.9964,-0.0477,0.5973,-0.0143,0.4357,False

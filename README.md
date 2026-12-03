@@ -21,9 +21,9 @@ Figures are the reduction in mean absolute error relative to "same as last week"
 forecast = last week + 0.1 x (linear regression forecast - last week)
 ```
 
-with a log-ratio target, a 7-day lookback and site-wide promotion features. On the original two-month data (test weeks 17-30 November 2019) the same model improves on last week by 4% and 3%.
+with a log-ratio target, a 7-day lookback and site-wide promotion features. On the original, unmodified two-month data (test weeks 17-30 November 2019) the same model is 0.6% better than last week and beats it on 86-88% of categories.
 
-Nine model families were compared: KNN, decision tree, random forest, linear regression, SVR, AdaBoost, XGBoost, LightGBM and CatBoost, each with four target types and 7-, 14- and 28-day lookbacks. Over the holiday validation weeks no unshrunk model beats "same as last week", and week-to-week results swing widely. Shrinking towards last week gives a small but consistent gain. Because the model follows large swings slowly, show its forecast next to the two reference forecasts. Details: [docs/data_processing_product_home.md](docs/data_processing_product_home.md).
+Nine model families were compared: KNN, decision tree, random forest, linear regression, SVR, AdaBoost, XGBoost, LightGBM and CatBoost, each with four target types and 7-, 14- and 28-day lookbacks. Over the holiday validation weeks no unshrunk model beats "same as last week", and week-to-week results swing widely. Shrinking towards last week gives a small gain that stays positive in every period tested. Because the model follows large swings slowly, show its forecast next to the two reference forecasts. Details: [docs/data_processing_product_home.md](docs/data_processing_product_home.md).
 
 ## Data
 
@@ -68,7 +68,7 @@ Requires Python 3.11 or newer (checked with 3.13).
 ```powershell
 python -m pip install -r requirements.txt
 $env:PYTHONPATH = (Join-Path $PWD 'src')      # bash: export PYTHONPATH="$PWD/src"
-python -m pytest tests -q                     # 101 tests
+python -m pytest tests -q                     # 103 tests
 ```
 
 Forecast with the trained model (`models/final_model.joblib`, 2 KB, rebuilt by `python scripts/train_all.py`):
@@ -128,7 +128,7 @@ python scripts/build_features.py                       # window feature tables
 python scripts/run_eda.py                              # five figures in reports/figures/
 ```
 
-`build_daily.py` reads `data/raw/<dataset>/<month>.csv` or downloads it from Kaggle. Add `--no-download --keep-raw` to use local files only. It keeps view, cart and purchase events, counts the rest separately, and never fills missing category-days with zero.
+`build_daily.py` reads `data/raw/<dataset>/<month>.csv` or downloads it from Kaggle (needs `pip install kagglehub`, which is not in `requirements.txt`). Add `--no-download --keep-raw` to use local files only. It keeps view, cart and purchase events, counts the rest separately, and never fills missing category-days with zero.
 
 `select_categories.py --dataset cosmetics --require-ready` exits with an error on purpose. One selected cosmetics category has 71 unresolved days (`reports/tables/gap_review_cosmetics.csv`), so no cosmetics subset table is published.
 
@@ -167,8 +167,6 @@ tests/                             aggregation, splits, leakage, product-home an
 | [docs/data_dictionary.md](docs/data_dictionary.md) | Field definitions |
 | [docs/feature_dictionary.md](docs/feature_dictionary.md) | Features, formulas and the dates each one uses |
 | [docs/evaluation_protocol.md](docs/evaluation_protocol.md) | Category selection and time-split rules for the two-month tables |
-| [docs/report_m2_dataset.md](docs/report_m2_dataset.md) | Dataset and aggregation notes |
-| [docs/m3_report.md](docs/m3_report.md) | Data quality, category selection and time splitting |
 
 ## Limitations
 
@@ -176,7 +174,7 @@ tests/                             aggregation, splits, leakage, product-home an
 - **No inventory, price or promotion data.** Promotion days are detected from site-wide traffic, not taken from a promotion calendar.
 - **Small gain.** The final model beats "same as last week" by about 7% on the test weeks. Rankings differ between the holiday validation weeks and the promotion-heavy test weeks.
 - **Test weeks were looked at.** The idea of shrinking towards last week came partly from inspecting test weeks, so the test score is not fully independent of the model choice.
-- **Five-month data depends on the product-home rule.** Up to 1.1% of a month's purchases are dropped, and 57 categories are excluded for high loss.
+- **Five-month data depends on the product-home rule.** Up to 1.1% of a month's purchases are dropped, and 33 otherwise eligible categories are excluded for high loss.
 - **Many categories have no name.** 257 of the 427 eligible categories have no category name in the raw data.
 - **Duplicate events cannot be confirmed.** Duplicates are estimated from the retained fields; true duplicate raw events cannot be established.
 

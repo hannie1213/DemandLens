@@ -86,8 +86,9 @@ they hold 89% of new-product purchases (`new_category_resolution.csv`).
 
 **Per-category loss** (`dropped_share_by_category.csv`). Dropped products are charged
 to the most likely home (the top home of the category ID they appeared in). 57
-categories lose more than 20% of their post-December purchases this way and are
-excluded, because their series would show an artificial decline.
+categories lose more than 20% of their post-December purchases this way. 33 of them
+meet the other eligibility rules and are excluded, because their series would show an
+artificial decline: 460 categories pass the other rules, 427 remain.
 
 **Threshold sensitivity** (`threshold_sensitivity.csv`):
 
@@ -126,7 +127,8 @@ member; those names are mixed. The new names each describe exactly one category.
 | `reports/tables/product_home/*.csv` | The checks above and the model results |
 | `data/interim/product_home/` (git-ignored) | Product-level monthly aggregates and product homes |
 
-Rebuild from scratch (about 12 GB download, 30-40 minutes):
+Rebuild from scratch (about 12 GB download, then about 25 minutes of aggregation,
+1 minute of build and 40 minutes of training):
 
 ```
 python scripts/build_product_home.py download
@@ -159,11 +161,11 @@ were tuned (`cv_summary.csv`, `cv_all_configs.csv`, `test_summary.csv`; tuning i
 
 Improvement in MAE over baseline A (positive = better), seen / held-out categories:
 
-| Configuration | CV Dec-Jan | Test Feb | Original Oct-Nov data, test 16-30 Nov |
-|---|---:|---:|---:|
-| Decision tree, relative target, lookback 7 (**selected**) | -3% / +2% | +18% / -4% | -1% / -1% |
-| Linear regression, log-ratio target | -25% / -9% | +29% / +13% | +27% / +28% |
-| Baseline B, 28-day weekly average | -66% / -50% | +26% / +14% | - |
+| Configuration | CV Dec-Jan | Test Feb |
+|---|---:|---:|
+| Decision tree, relative target, lookback 7 (lowest CV MAE) | -3% / +2% | +18% / -4% |
+| Linear regression, log-ratio target, lookback 7 | -25% / -9% | +29% / +13% |
+| Baseline B, 28-day weekly average | -66% / -50% | +26% / +14% |
 
 Findings:
 
@@ -171,9 +173,10 @@ Findings:
   "same as last week". The selected tree is the configuration closest to it.
 - In February, most models beat last week, but so does the plain 4-week average
   (+26%): the gain there comes mainly from smoothing a promotion-heavy month.
-- The linear log-ratio model is the best in both promotion-heavy test periods (February,
-  and late November on the original data), but the worst in CV. Its ranking depends on
-  the period, so it cannot be selected without looking at test results.
+- The linear log-ratio model is the best on the February test weeks but among the worst
+  in CV. On the original two-month data its 14-day version is the best configuration
+  (+27% / +28%) and its 7-day version is not (-15% / +2%). Its ranking depends on the
+  period and the lookback, so it cannot be selected without looking at test results.
 - Among unshrunk models, the rule (lowest CV MAE on seen categories) picks the decision
   tree (max_depth 5, min_samples_leaf 10), relative target, lookback 7. The final model
   is chosen after the shrinkage step below.
@@ -188,15 +191,14 @@ within -45% / +50% of last week.
 with w in 0.0-1.0 (w = 0 is baseline A). The model and w were chosen on the CV only;
 the pair was then scored once on the test:
 
-| | CV Dec-Jan | Test Feb | Categories beating last week (test) | Original Oct-Nov data |
-|---|---:|---:|---:|---:|
-| Decision tree, w = 1 | -3% / +2% | +18% / -4% | 46% / 38% | -1% / -1% |
-| Linear log-ratio, w = 0.1 (chosen) | +1.7% / +1.2% | +7.2% / +7.2% | 83% / 83% | +4% / +3% |
+| | CV Dec-Jan | Test Feb | Categories beating last week (test) |
+|---|---:|---:|---:|
+| Decision tree, w = 1 | -3% / +2% | +18% / -4% | 46% / 38% |
+| Linear log-ratio, w = 0.1 (chosen) | +1.7% / +1.2% | +7.2% / +7.2% | 83% / 83% |
 
 The shrunk linear model is the only configuration that beats last week in the CV, and
-it beats it in all four test weeks and both weeks of the original two-month data. The
-gain is small but consistent across periods and on held-out categories. For the other
-model families the CV-optimal weight is 0 (no model contribution).
+it beats it in all four test weeks, on seen and held-out categories alike. The gain is
+small. For the other model families the CV-optimal weight is 0 (no model contribution).
 
 **Scope.** The requirements name KNN, decision tree and random forest as the models. Linear
 regression, SVR, AdaBoost, XGBoost, LightGBM and CatBoost were added as an extension.
@@ -218,8 +220,12 @@ the test score is not entirely untouched by the decision to try it.
 
 **Robustness check on unmodified data.** `run_models.py --profile two_month` repeats
 stage 1 and the test on the original `daily_all_categories.csv` (468 eligible
-categories, lookbacks 7 and 14, test origins 16 and 23 November;
-`reports/tables/product_home/two_month_check/`). The pattern is the same: last week is
-hard to beat on average, the linear log-ratio model wins in the promotion weeks, and the
-selected tree performs like last week. The conclusions therefore do not depend on the
-product-home reconstruction of December-February.
+categories, lookbacks 7 and 14, test origins 16 and 23 November, so the test weeks are
+17-30 November; `reports/tables/product_home/two_month_check/`). It also scores the
+final model (row `final`): +0.6% on seen and on held-out categories, better than last
+week on 88% / 86% of categories, +6.6% and -1.9% in the two test weeks. The best
+two-month configuration is the linear log-ratio model with a 14-day lookback
+(+27% / +28%). As on the five-month data, last week is hard to beat on average, the
+ranking of the unshrunk models depends on the period, and the final model stays close
+to last week. These conclusions therefore do not depend on the product-home
+reconstruction of December-February.

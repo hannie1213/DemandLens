@@ -60,8 +60,9 @@ modelling:
   model_path: models/final_model.joblib
 
 # Robustness check: the same protocol on the original, unmodified Oct-Nov 2019 table
-# (run_models.py --profile two_month). Only 61 days, so lookback 28 is dropped and the
-# test weeks (16-30 Nov) contain a site outage and the largest promotion of the period.
+# (run_models.py --profile two_month). Only 61 days, so lookback 28 is dropped. The test
+# weeks (17-30 Nov) contain the largest promotion of the period; the 15 Nov outage falls
+# just before them.
 robustness_two_month:
   daily: data/processed/daily_all_categories.csv
   split: config/category_split_two_month.json

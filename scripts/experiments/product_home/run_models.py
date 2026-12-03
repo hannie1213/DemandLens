@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import sklearn
 import yaml
 from joblib import Parallel, delayed
 
@@ -19,7 +18,6 @@ from demandlens.features.build_features import build_features, feature_columns
 from demandlens.features.events import EVENT_FEATURES, EVENT_SETS, add_event_features, detect_site_events, impute_outage_purchases
 from demandlens.features.windows import make_windows
 from demandlens.models.baselines import all_baselines
-from demandlens.models.predict import save_model
 from demandlens.models.registry import DEFAULT_PARAMS, MODEL_NAMES, TARGET_TYPES, TUNING_GRIDS, get_model
 from demandlens.models.train import frame, grid
 
@@ -176,22 +174,32 @@ def two_month_test(S, t0):
     jobs = [(int(r.lookback), r.model, r.target, r.events, json.loads(r.params)) for _, r in best.iterrows()]
     card_path = ROOT / CFG["modelling"]["model_path"]
     card_path = card_path.with_name("model_card.json")
-    selected = None
+    selected, weight = None, None
     if card_path.exists():
         card = json.loads(card_path.read_text(encoding="utf-8"))
         if card.get("category_scheme", "").startswith("product_home"):
             evs = card["selection"]["cv"]["events"]
             selected = (min(int(card["lookback_days"]), max(LOOKBACKS)), card["model"], card["target"], evs, card["params"])
+            weight = card.get("shrink_weight")
             jobs.append(selected)
     rs = Parallel(n_jobs=N_JOBS)(delayed(run_test)(*j) for j in jobs)
+    if selected is not None and weight is not None:
+        final = rs[-1].copy()
+        final["y_pred"] = np.clip(final["A"] + weight * (final["y_pred"] - final["A"]), 0, None)
+        final["model"] = "final"
+        final["params"] = json.dumps({**selected[4], "base_model": selected[1], "shrink_weight": weight}, sort_keys=True)
+        rs.append(final)
     tst = pd.concat(baseline_rows(TEST_ORIGINS, False) + rs, ignore_index=True)
     tst.to_csv(PRED / "test_predictions.csv.gz", index=False)
     TS = summarize(tst).drop_duplicates(KEY)
     if selected is not None:
-        TS["selected_on_product_home"] = [
-            (r.lookback, r.model, r.target, r.events, r.params) == (selected[0], selected[1], selected[2], selected[3], json.dumps(selected[4], sort_keys=True))
-            for r in TS.itertuples()
-        ]
+        if weight is not None:
+            TS["selected_on_product_home"] = TS.model == "final"
+        else:
+            TS["selected_on_product_home"] = [
+                (r.lookback, r.model, r.target, r.events, r.params) == (selected[0], selected[1], selected[2], selected[3], json.dumps(selected[4], sort_keys=True))
+                for r in TS.itertuples()
+            ]
     TS.to_csv(OUT / "test_summary.csv", index=False, float_format="%.4f")
     print(TS.sort_values("mae_seen").round(3).to_string(index=False), flush=True)
     print("done", round(time.time() - t0), "s", flush=True)
@@ -250,7 +258,6 @@ def main():
     allc = pd.concat([S[~S.model.str.startswith("baseline")], T], ignore_index=True).drop_duplicates(KEY)
     allc.to_csv(OUT / "cv_all_configs.csv", index=False, float_format="%.4f")
     best_per_model = allc.sort_values("mae_seen").drop_duplicates("model")
-    chosen = best_per_model.iloc[0]
 
     rs = Parallel(n_jobs=N_JOBS)(
         delayed(run_test)(int(r.lookback), r.model, r.target, r.events, json.loads(r.params))
@@ -261,49 +268,6 @@ def main():
     TS = summarize(tst)
     TS.to_csv(OUT / "test_summary.csv", index=False, float_format="%.4f")
     print(TS.sort_values("mae_seen").round(3).to_string(index=False), flush=True)
-
-    L, mo, tgt, evs = int(chosen.lookback), chosen.model, chosen.target, chosen.events
-    params = json.loads(chosen.params)
-    df, m = DATA[L]
-    cols = BASE_COLS + EV_SETS[evs]
-    fit = m.category_id.isin(seen) & ~m.target_outage
-    model = get_model(mo, params, cols, tgt, SEED)
-    model.fit(df.loc[fit, cols], m.loc[fit, "y"])
-    last7 = df.loc[fit, "purchase_last7_total"]
-    test_row = TS[(TS.model == mo)].iloc[0].to_dict()
-    card = {
-        "model": mo,
-        "variant": "tuned" if chosen.params != json.dumps(DEFAULT_PARAMS[mo], sort_keys=True) else "default",
-        "params": params,
-        "target": tgt,
-        "lookback_days": L,
-        "horizon_days": HORIZON,
-        "dataset": CFG["outputs"]["daily"],
-        "category_scheme": "product_home (original pre-December 2019 category ids)",
-        "training_categories": sorted(seen, key=int),
-        "held_out_categories": sorted(held, key=int),
-        "use_behavior": True,
-        "use_category": False,
-        "features": cols,
-        "holidays": [],
-        "events": {"promo_days": EVENTS["promo_days"]} if evs != "none" else {},
-        "training_period": {
-            "input_start": str(pd.to_datetime(m.loc[fit, "input_end_date"]).min() - pd.Timedelta(days=L - 1))[:10],
-            "target_end": str(m.loc[fit, "target_end_date"].max()),
-            "fit_scope": "all seen-category windows whose target does not touch a site-wide outage",
-            "n_windows": int(fit.sum()),
-        },
-        "training_range": {"purchase_last7_total": [float(last7.min()), float(last7.max())]},
-        "selection": {
-            "rule": "lowest rolling-origin CV MAE on seen categories",
-            "cv": {k: (round(float(v), 4) if isinstance(v, (float, np.floating)) else v) for k, v in chosen.to_dict().items()},
-            "test": {k: (round(float(v), 4) if isinstance(v, (float, np.floating)) else v) for k, v in test_row.items()},
-        },
-        "seed": SEED,
-        "sklearn_version": sklearn.__version__,
-    }
-    save_model(model, card, ROOT / MCFG["model_path"])
-    print("final model:", mo, tgt, f"L={L}", evs, params, flush=True)
     print("done", round(time.time() - t0), "s", flush=True)
 
 
