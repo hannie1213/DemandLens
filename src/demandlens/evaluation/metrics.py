@@ -10,6 +10,14 @@ def _arrays(y_true, y_pred):
     return y_true, y_pred
 
 
+def _prepare(y_true, y_pred, clip):
+    """Arrays ready for scoring; with clip=True negative forecasts become 0."""
+    y_true, y_pred = _arrays(y_true, y_pred)
+    if clip:
+        y_pred = np.clip(y_pred, 0, None)
+    return y_true, y_pred
+
+
 def mae(y_true, y_pred):
     y_true, y_pred = _arrays(y_true, y_pred)
     return float(np.mean(np.abs(y_pred - y_true))) if y_true.size else np.nan
@@ -31,6 +39,13 @@ def improvement_vs_baseline(y_true, y_pred, y_baseline):
     if not base or np.isnan(base):
         return np.nan
     return 1.0 - mae(y_true, y_pred) / base
+
+
+def improvement_from_mae(mae_value, base_mae):
+    """Gain over a reference MAE already computed; NaN when base_mae is 0 or NaN."""
+    if not base_mae or np.isnan(base_mae):
+        return np.nan
+    return 1.0 - mae_value / base_mae
 
 
 def summarize(y_true, y_pred, baselines=None):

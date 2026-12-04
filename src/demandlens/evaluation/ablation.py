@@ -1,15 +1,17 @@
-"""M6 experiments: E1-E7, error analysis, interpretation, final test scoring.
+"""ablation.py - M6: E1-E7 experiment logic, explanation and final test evaluation.
 
-E1 and E5 only score prediction files M5 already wrote. E2, E3, E4 and E7 retrain
-one arm per switch, so each arm changes one thing only.
+Two kinds of experiment live here. E1 and E5 only score the prediction files M5
+already wrote, so they are cheap. E2, E3, E4 and E7 change one setting at a time
+on top of EXPERIMENT_BASE and train that arm through M5's engine, so every arm
+differs from the others in exactly one switch.
 
-permutation_importance shuffles one feature at a time and reports the MAE increase
-(Section 4.9): which inputs the forecast depends on. E6 is M5's tuning, so it is
-not here.
+`permutation_importance` explains a model fitted by the same engine; it reshuffles
+one feature at a time and reports the MAE increase, which per 4.9 says which
+inputs the forecast relies on, not why purchases moved. E6 (tuning) belongs to M5
+and is deliberately not implemented here.
 
-run_experiment(name, config) returns one table per experiment.
+Entry point: run_experiment(name, config) returns one table per experiment name.
 """
-
 from __future__ import annotations
 import json
 import re
@@ -405,6 +407,10 @@ def origin_spread(preds, split="val"):
 
 
 # Error analysis
+#
+# 13.3 item 3 asks for the error split by category, by weekday and by size.
+# E5 covers the category view. The two builders below cover the other two and
+# write error_by_weekday.csv / error_by_size.csv.
 
 SIZE_EDGES = (0, 1, 10, 100, 1000, float("inf"))
 SIZE_LABELS = ("<1", "1-10", "10-100", "100-1k", ">=1k")
@@ -476,20 +482,27 @@ def error_by_size(preds, split="val", model=FINAL, edges=SIZE_EDGES, labels=SIZE
 
 
 # Prediction interval
+#
+# 13.3 item 5 (optional): build the band from validation residuals. A quantile
+# covers its own sample by construction, so the number worth reporting is the
+# leave-one-origin-out coverage: quantiles from six origins, scored on the
+# seventh. The test split stays unread until the evaluation protocol is frozen.
 
 INTERVAL_LEVELS = (0.5, 0.8, 0.9, 0.95)
 
 
 def prediction_interval(preds, split="val", model=FINAL, levels=INTERVAL_LEVELS):
-        """Residual band per level, plus leave-one-origin-out coverage.
+    """Symmetric residual band per nominal level, plus leave-one-origin-out coverage.
 
-    The band comes from the same residuals, so scoring it there would just return
-    the level. Not reported. Only held-out coverage is, and it is NaN with one
-    origin.
+    The band itself is the residual quantile of the same rows, so its in-sample
+    coverage equals the level by construction; that column would be a tautology
+    and is deliberately not returned. Only the held-out coverage is reported, and
+    it is NaN when the split has a single origin, since there is nothing to hold out.
 
-    On test the band comes from validation. The reported number is the share of
-    test cells it covers. Leave-one-out needs several origins, so those columns
-    are NaN.
+    On the test split the band is not rebuilt from test residuals: the quantiles
+    come from the validation split, and the number reported is the share of test
+    cells the validation band covers. Leave-one-origin-out does not apply there,
+    so those columns are NaN.
     """
     cfgs = preds.groupby("model")["config_name"].unique()
     if model not in cfgs.index:
@@ -531,6 +544,13 @@ def prediction_interval(preds, split="val", model=FINAL, levels=INTERVAL_LEVELS)
 
 
 # Decision tree rules
+#
+# 13.3 item 4 asks for permutation importance on three models and the rules of
+# the decision tree. The engine fits the tree on log1p(count features), so a
+# threshold read off tree_.threshold lives in log1p space and is turned back with
+# expm1 before it is printed; the leaf value is a logratio, so exp(value) is the
+# multiplier applied to (1 + last week).
+
 
 def _unwrap_tree(fitted, feature_cols):
     """Raw sklearn tree, the feature order it was fitted on, and the log1p'ed columns.
@@ -634,6 +654,10 @@ def format_tree_rules(rules, meta):
 
 
 # Explain
+#
+# 4.9 asks for permutation importance on the three course models (KNN has no
+# built-in importance). The numbers say which features matter for the forecast;
+# they do not say why purchases moved.
 
 EXPLAIN_MODELS = ("knn", "tree", "rf")
 
