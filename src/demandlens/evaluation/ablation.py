@@ -500,9 +500,12 @@ def prediction_interval(preds, split="val", model=FINAL, levels=INTERVAL_LEVELS)
     it is NaN when the split has a single origin, since there is nothing to hold out.
 
     On the test split the band is not rebuilt from test residuals: the quantiles
-    come from the validation split, and the number reported is the share of test
-    cells the validation band covers. Leave-one-origin-out does not apply there,
-    so those columns are NaN.
+    come from the validation split. Coverage of the test cells by that validation
+    band is not computed here -- leave-one-origin-out does not apply there, so the
+    coverage columns are NaN and the table reports the band and its width only.
+    That coverage is measured separately by
+    ``reports/experiment_logs/m6/test_interval_coverage.py``, which reads the same
+    prediction files and writes ``reports/tables/test/prediction_interval_test_coverage.csv``.
     """
     cfgs = preds.groupby("model")["config_name"].unique()
     if model not in cfgs.index:
