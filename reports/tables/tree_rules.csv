@@ -1,0 +1,13 @@
+rule,depth,n_train,share_train,leaf_logratio,multiplier
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg > 0.641 and views_last7_total > 1413,5,7811,0.6531,-0.0298,0.9706
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg > 0.641 and views_last7_total <= 1413,5,1103,0.0922,-0.1924,0.8250
+ev_input_promo_days_last7 > 3.500 and purchase_last14_total > 13.491 and cart_view_ratio <= 0.080 and views_last7_total <= 34132 and purchase_cart_ratio > 0.128,5,672,0.0562,-1.0483,0.3505
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg <= 0.641 and views_last7_total <= 925.000,5,493,0.0412,0.0456,1.0466
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg <= 0.641 and views_last7_total > 925.000,5,393,0.0329,0.3479,1.4161
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 > 2.500 and cal_target_weekday > 5.000 and purchase_last7_total > 4.477,5,280,0.0234,0.2699,1.3098
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 > 2.500 and cal_target_weekday <= 5.000 and purchase_last7_total > 16.493,5,254,0.0212,-1.1437,0.3186
+ev_input_promo_days_last7 > 3.500 and purchase_last14_total > 13.491 and cart_view_ratio <= 0.080 and views_last7_total > 34132 and purchase_cart_ratio > 0.251,5,165,0.0138,-1.4125,0.2435
+ev_input_promo_days_last7 > 3.500 and purchase_last14_total > 13.491 and cart_view_ratio <= 0.080 and views_last7_total > 34132 and purchase_cart_ratio <= 0.251,5,116,0.0097,-1.2476,0.2872
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg <= 0.212 and purchase_last14_total > 0.414 and views_last7_total > 560.500 and views_last7_total > 579.999,5,114,0.0095,0.8398,2.3158
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg <= 0.212 and purchase_last14_total > 0.414 and views_last7_total <= 560.500 and views_last7_total > 187.976,5,112,0.0094,0.4487,1.5663
+ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg <= 0.212 and purchase_last14_total <= 0.414 and views_last7_total <= 1093 and views_last7_total > 178.650,5,88,0.0074,1.1725,3.2299

@@ -1,0 +1,3 @@
+arm,n_available,n_samples,mae,rmse,wape,mae_baseline_A,improve_vs_A,improve_vs_B,median_cat_improve_vs_A,share_cats_beating_A,delta_mae_vs_reference,share_cats_better_than_reference
+without_category,2989,2989,122.4054,1257.3781,0.2276,106.7317,-0.1469,-0.1469,0.0252,0.5761,0.0000,0.0000
+with_category,2989,2989,307.6233,2920.2808,0.5721,106.7317,-1.8822,-1.8822,-1.0871,0.0703,185.2179,0.0679

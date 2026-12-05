@@ -1,0 +1,4 @@
+arm,n_available,n_samples,mae,rmse,wape,mae_baseline_A,improve_vs_A,improve_vs_B,median_cat_improve_vs_A,share_cats_beating_A,delta_mae_vs_reference,share_cats_better_than_reference
+L7,2989,2989,122.4054,1257.3781,0.2276,106.7317,-0.1469,-0.1469,0.0252,0.5761,0.0000,0.0000
+L14,2989,2989,215.6159,2628.7376,0.4010,106.7317,-1.0202,-0.4677,-0.4106,0.1593,93.2105,0.1030
+L28,2989,2989,135.3314,1604.3710,0.2517,106.7317,-0.2680,0.2274,-0.0567,0.4262,12.9260,0.3607
