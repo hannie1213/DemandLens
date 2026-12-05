@@ -95,13 +95,56 @@ Test MAE by origin is very uneven: 2020-02-01 28.57, 02-08 607.86, 02-15 319.97,
 
 ### Interval coverage on test
 
-`prediction_interval` leaves the leave-one-origin-out columns NaN on test by design, so the frozen table reports widths only. Computed read-only with the validation band applied to test cells (no file written, no model retrained):
+`prediction_interval` leaves the coverage columns NaN on test: the band is built from validation
+residuals, and leave-one-origin-out has nothing to hold out there. The frozen table therefore
+reports the band and its width only. The share of test cells the validation band contains is
+produced by `test_interval_coverage.py` in this folder, which reads the same prediction files,
+rebuilds the band through `prediction_interval` on validation, and writes a new table:
 
-| Level | Band (validation) | Test coverage | Mean width |
-|---|---:|---:|---:|
-| 50% | 10.98 | 0.369 | 21.07 |
-| 80% | 51.17 | 0.686 | 87.86 |
-| 90% | 116.70 | 0.816 | 182.56 |
-| 95% | 253.65 | 0.909 | 358.47 |
+```
+.venv\Scripts\python.exe reports\experiment_logs\m6\test_interval_coverage.py
+  -> reports/tables/test/prediction_interval_test_coverage.csv
+```
 
-Coverage falls short of nominal on test, which is consistent with the error being concentrated on one origin rather than spread evenly.
+| Level | Band (validation) | Test coverage | Per-origin range | Mean width |
+|---|---:|---:|---:|---:|
+| 50% | 10.98 | 0.3694 | 0.281 – 0.527 | 21.07 |
+| 80% | 51.17 | 0.6856 | 0.567 – 0.874 | 87.86 |
+| 90% | 116.70 | 0.8156 | 0.710 – 0.951 | 182.56 |
+| 95% | 253.65 | 0.9087 | 0.822 – 0.984 | 358.47 |
+
+Coverage falls short of nominal on test, and the per-origin range shows why: the 90% band covers
+0.951 of the 2020-02-01 cells and 0.710 of the 02-08 cells, so the shortfall is one week rather
+than a uniformly miscalibrated band. Nothing is fitted and no existing file is modified.
+
+### Post-run addition to `metrics.json` (no rescoring)
+
+The frozen run wrote `model_comparison` with baseline A and the final model only, which reads as
+"7.18% better than the baseline" without showing that four normal entries score below it on the
+same grid (linear 231.72, B_L28 243.36, rf 244.72, tree 269.89), that a fifth, `lgbm` at 240.74,
+is the `events=all` row and not a model-family result, and that B_L14 at 299.42 is a tie. `append_e1_entries.py` in this folder copies the thirteen E1 numbers from the table the
+frozen run wrote into a new top-level key `e1_all_entries`, sorted by test MAE, and records where
+they came from in a `provenance` block. It is a top-level key rather than a fourth group under
+`model_comparison` so that a reader iterating the three groups (all / seen / held_out) keeps
+working unchanged. It fits nothing and predicts nothing: every pre-existing key is asserted
+unchanged before the file is rewritten, and the test split is not scored a second time. The
+evaluation code below the docstring line is untouched, so the run that produced these numbers is
+still the run described above.
+
+```
+.venv\Scripts\python.exe reports\experiment_logs\m6\append_e1_entries.py
+```
+
+The `note` field in the same file ("run once after the evaluation protocol was frozen") is
+written by the pipeline itself, not by this script; whether M1 has formally signed the freeze off
+is still open, so the `provenance` block records what was run and when rather than asserting a
+sign-off.
+
+### Documentation fixes after the run
+
+Two statements described behaviour the code does not have. Neither changes a number:
+
+| Where | Was | Now |
+|---|---|---|
+| `ablation.py`, `prediction_interval` docstring | claimed the test split reports "the share of test cells the validation band covers" | says the coverage columns are NaN on test and points to `test_interval_coverage.py`, which produces that share as a file |
+| `notebooks/06`, E4 markdown | "each arm is scored on its own available rows first" | "each arm reports how many origins it can serve (n_available); the scores are computed on the origins all three arms share" — the arms always share one sample, as the 2,989 equal counts show |

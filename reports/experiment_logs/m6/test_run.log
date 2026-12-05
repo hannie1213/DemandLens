@@ -9,5 +9,5 @@ error -> error_by_size.csv: 5 rows, 0.1s
 error -> origin_spread.csv: 7 rows, 0.2s
 error -> prediction_interval.csv: 4 rows, 0.0s
 
-metrics.json written: C:\Users\Lenovo\Desktop\261205 应用机器学习 小组作业\DemandLens-main\models\metrics.json
+metrics.json written: models/metrics.json
 total 292.7s

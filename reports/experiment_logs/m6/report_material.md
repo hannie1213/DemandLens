@@ -136,13 +136,28 @@ is reported for completeness because it is part of the recorded run.
 baseline A. Seen +7.18%, held out +7.19% — the improvement is slightly larger on test than on
 validation (+1.66%) and holds on categories the model never saw.
 
-Two facts belong next to that number rather than in a footnote. First, **test errors are very
+**The final model is not the best entry on the test grid, and that is reported rather than
+hidden.** Four normal entries score below it: plain linear log-ratio 231.72, baseline B (L28)
+243.36, random forest 244.72 and decision tree 269.89. Two more fall in the same range without
+being a clean comparison. LightGBM at 240.74 is the `events=all` row described above, whose
+configuration carries a promotion count taken inside the target window, so it is not a
+model-family result. Baseline B (L14) at 299.42 differs from the final model by 0.37 MAE — the
+two are level, not ranked. The configuration evaluated here was frozen before the grid was
+opened, so it is reported as it stands; what the ordering says is that on these four weeks the
+shrink step — not the linear fit — is what costs accuracy. All thirteen entries are listed in
+`models/metrics.json` under `e1_all_entries` so the reader of that file sees the same ordering.
+
+Three facts belong next to that number rather than in a footnote. First, **test errors are very
 uneven across origins**: MAE is 28.57 for 2020-02-01, 607.86 for 02-08, 319.97 for 02-15 and
 242.73 for 02-22, so one week carries almost the whole error. Second, **the validation-chosen
 shrink weight does not transfer**: with w = 0.1 the test MAE is 299.79, while w = 1.0 (no
 shrink) gives 231.72 and w = 0.75 gives 205.25. The weight was fixed on validation before the
 test grid was opened and was not re-selected afterwards; the sweep is a diagnostic of how much
-the two periods differ, not a licence to retune on test.
+the two periods differ, not a licence to retune on test. Third, **E1 and E2–E7 are not one
+series**: E1 and E5 score the prediction files the model pipeline already wrote, while E2, E3,
+E4 and E7 refit each arm inside the evaluation harness (`ablation.EXPERIMENT_BASE`). The same
+specification therefore reads 231.72 from the stored artefact and 262.65 from the harness, and
+the numbers of the two blocks must not be compared with each other.
 
 ### 2.2 Seen versus held-out categories
 
@@ -319,7 +334,9 @@ Title: **Evaluation: baseline-relative, not raw accuracy**
   (1.5–1.9%) across size bands.
 - Intervals: 90% band covers 89.3% held out, mean width 116.7 — quote uncertainty with the point.
 - Test split: **299.79 MAE vs 322.98 baseline A (+7.18%)**, 83.1% of categories better — the
-  gain holds where it matters.
+  gain holds where it matters. Four normal entries score below it on the same grid (best: plain
+  linear 231.72); one more is the contaminated `events=all` row, one is a tie. Say so, the
+  ranking is in `metrics.json`.
 - One-line caveat for the slide notes: the shrink weight was set on validation and does not
   transfer (test: 299.79 at w=0.1 vs 231.72 at w=1.0); it is disclosed, not retuned. Promotion
   labels are mildly forward-looking (122.41 / 412.41 / 1,230.99 sensitivity table in the
