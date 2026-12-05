@@ -1,0 +1,125 @@
+{
+ "split": "test",
+ "generated_at": "2026-12-05T07:10:08Z",
+ "note": "final evaluation, run once after the evaluation protocol was frozen",
+ "n_categories": 427,
+ "model_comparison": {
+  "all": {
+   "baseline_A": {
+    "mae": 322.9795,
+    "rmse": 4199.8151,
+    "wape": 0.4832,
+    "improve_vs_A": null,
+    "share_cats_beating_A": null
+   },
+   "final": {
+    "mae": 299.786,
+    "rmse": 3963.4707,
+    "wape": 0.4485,
+    "improve_vs_A": 0.0718,
+    "share_cats_beating_A": 0.8314
+   }
+  },
+  "seen": {
+   "baseline_A": {
+    "mae": 428.7985,
+    "rmse": 5017.5736,
+    "wape": 0.488,
+    "improve_vs_A": null,
+    "share_cats_beating_A": null
+   },
+   "final": {
+    "mae": 398.0085,
+    "rmse": 4735.2102,
+    "wape": 0.4529,
+    "improve_vs_A": 0.0718,
+    "share_cats_beating_A": 0.8328
+   }
+  },
+  "held_out": {
+   "baseline_A": {
+    "mae": 75.793,
+    "rmse": 176.3166,
+    "wape": 0.4285,
+    "improve_vs_A": null,
+    "share_cats_beating_A": null
+   },
+   "final": {
+    "mae": 70.3445,
+    "rmse": 166.374,
+    "wape": 0.3977,
+    "improve_vs_A": 0.0719,
+    "share_cats_beating_A": 0.8281
+   }
+  }
+ },
+ "ablation": {
+  "E2": {
+   "reference": "purchase_only",
+   "arm": "with_behavior",
+   "delta_mae": -39.6688,
+   "improve_vs_A": 0.1868,
+   "share_cats_better_than_reference": 0.8946
+  },
+  "E3": {
+   "reference": "without_category",
+   "arm": "with_category",
+   "delta_mae": 47.1484,
+   "improve_vs_A": 0.0408,
+   "share_cats_better_than_reference": 0.4731
+  },
+  "E7": {
+   "reference": "raw",
+   "arm": "logratio",
+   "delta_mae": -462.7146,
+   "improve_vs_A": 0.1868,
+   "share_cats_better_than_reference": 0.9766
+  },
+  "E4": {
+   "mae_by_lookback": {
+    "L14": 586.5301,
+    "L28": 320.3285,
+    "L7": 262.6458
+   },
+   "n_common_samples": 1708,
+   "note": "lookback was fixed on validation; this table only reports test MAE per arm"
+  }
+ },
+ "error_concentration": {
+  "top_categories": [
+   {
+    "category_id": "2053013555631882655",
+    "mae": 64346.37,
+    "error_share": 0.5027
+   },
+   {
+    "category_id": "2053013554658804075",
+    "mae": 8798.485,
+    "error_share": 0.0687
+   },
+   {
+    "category_id": "2053013553341792533",
+    "mae": 3746.9275,
+    "error_share": 0.0293
+   },
+   {
+    "category_id": "2053013554415534427",
+    "mae": 3393.4775,
+    "error_share": 0.0265
+   },
+   {
+    "category_id": "2053013558920217191",
+    "mae": 3307.65,
+    "error_share": 0.0258
+   }
+  ]
+ },
+ "tables": {
+  "E1": "e1_model_comparison.csv",
+  "E2": "e2_behavior_ablation.csv",
+  "E3": "e3_category_ablation.csv",
+  "E4": "e4_lookback_comparison.csv",
+  "E5": "e5_category_errors.csv",
+  "E7": "e7_relative_target.csv"
+ }
+}
