@@ -1,0 +1,13 @@
+E1 -> e1_model_comparison.csv: 39 rows, 11 cols, 0.6s
+E2 -> e2_behavior_ablation.csv: 2 rows, 13 cols, 48.5s
+E3 -> e3_category_ablation.csv: 2 rows, 13 cols, 72.6s
+E4 -> e4_lookback_comparison.csv: 3 rows, 13 cols, 100.9s
+E5 -> e5_category_errors.csv: 427 rows, 14 cols, 0.2s
+E7 -> e7_relative_target.csv: 2 rows, 13 cols, 58.6s
+error -> error_by_weekday.csv: 1 rows, 0.1s
+error -> error_by_size.csv: 5 rows, 0.1s
+error -> origin_spread.csv: 7 rows, 0.2s
+error -> prediction_interval.csv: 4 rows, 0.0s
+
+metrics.json written: C:\Users\Lenovo\Desktop\261205 应用机器学习 小组作业\DemandLens-main\models\metrics.json
+total 292.7s
