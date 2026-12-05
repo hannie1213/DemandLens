@@ -63,6 +63,19 @@
 - One column per `config['category_ids']` entry (i.e. M3's development-period `variants['10'].selected_ids`), ordered by integer id ascending.
 - The encoding mapping is fit only on the development-period category list, **never on test-period data**.
 
+## 5b. Promotion Features (`add_event_features`, five-month models)
+
+| Feature | Meaning | Formula | Date range used |
+| --- | --- | --- | --- |
+| `ev_input_promo_days_last7` | Promotion days in the last 7 input days | count of promo days | `[t-6, t]` |
+| `ev_input_promo_days_prev7` | Promotion days in the previous 7 input days | count of promo days | `[t-13, t-7]` (0 when L=7) |
+| `ev_target_promo_days` | Promotion days in the target week | count of promo days | target week (only in the `all` set; assumes a known promotion calendar) |
+| `ev_target_season_days` | Season days in the target week | count of season days | target week (season list is empty, so always 0) |
+
+- **Promotion days** come from `detect_site_events`: all categories are summed per day, and a day is a promotion day when its views are at least 1.2x, or its purchases at least 1.3x, the median of the **previous** 15 days (at least 5 of them). The day itself and later days are never part of the reference, so a promotion flag on day d uses only days up to d.
+- **Outage days** use the same reference: purchases below 0.2x the median while views stay at least 0.6x. Their purchases are imputed from the views-to-purchase rate of the previous 7 non-outage days.
+- The final model uses the `input` set (the two `ev_input_*` columns). At inference, `Predictor.predict` takes promotion days from its `promo_days` argument, or detects them from the uploaded history in the same way.
+
 ## 6. Ablation Switches (for M6's E2 / E3)
 
 | Switch | Effect | Kept when `False` | Added when `True` |

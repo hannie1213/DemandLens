@@ -6,6 +6,7 @@ import pytest
 
 from demandlens.evaluation.metrics import improvement_vs_baseline, mae, per_category_errors, rmse, wape
 from demandlens.features.build_features import build_features, feature_columns
+from demandlens.features.events import add_event_features
 from demandlens.features.windows import make_windows
 from demandlens.models.baselines import last_week, weekly_average
 from demandlens.models.predict import load_model, save_model
@@ -131,7 +132,8 @@ def test_predictor_matches_training_engine(project, tmp_path):
     got = out[str(row["category_id"])]
     assert got["forecast"] == pytest.approx(row["y_pred"])
     assert got["baseline_last_week"] == pytest.approx(row["baseline_last_week"])
-    assert got["baseline_weekly_average"] == pytest.approx(row["baseline_weekly_average"])
+    ref = hist.sort_values("date").tail(28)
+    assert got["baseline_weekly_average"] == pytest.approx(float(ref["purchase"].astype(int).sum()) / (len(ref) // 7))
     assert got["target_start_date"] == row["target_start_date"]
     with pytest.raises(ValueError, match="required"):
         predictor.predict(hist.tail(5))
@@ -162,8 +164,89 @@ def test_predictor_adds_promotion_features(tmp_path):
     w = next(i for i, r in enumerate(rows) if r["ev_input_promo_days_last7"] > 0)
     hist = pd.DataFrame(daily)
     hist = hist[(hist.category_id == rows[w]["category_id"]) & (hist.date <= rows[w]["input_end_date"])]
-    got = predictor.predict(hist[["date", "category_id", "views", "cart", "purchase"]])[rows[w]["category_id"]]
+    got = predictor.predict(hist[["date", "category_id", "views", "cart", "purchase"]], promo_days=events["promo_days"])[rows[w]["category_id"]]
     assert got["forecast"] == pytest.approx(max(float(model.predict(x.iloc[[w]])[0]), 0.0))
+
+
+def _promo_predictor(tmp_path, card_extra=None):
+    daily = _daily(n_days=60)
+    windows, _ = make_windows(daily, 7, 7, 1)
+    cfg = {"daily_rows": daily, "category_ids": []}
+    rows = build_features(windows, cfg, True, False)
+    cols = feature_columns(cfg, True, False) + ["ev_input_promo_days_last7"]
+    rows = add_event_features(rows, {"promo_days": []})
+    for i, r in enumerate(rows):
+        r["ev_input_promo_days_last7"] = i % 3
+    x = pd.DataFrame([{c: float(r[c]) for c in cols} for r in rows], columns=cols)
+    y = [float(r["y"]) + 50 * r["ev_input_promo_days_last7"] for r in rows]
+    model = get_model("linear", None, cols, "raw").fit(x, y)
+    card = {
+        "lookback_days": 7, "horizon_days": 7, "features": cols, "training_categories": [],
+        "holidays": [], "use_behavior": True, "use_category": False,
+        "events": {"promo_days": ["2019-10-05"]},
+        "training_period": {"input_start": "2019-10-01", "target_end": "2019-10-31"},
+        "training_range": {"purchase_last7_total": [0, 1e9]},
+        **(card_extra or {}),
+    }
+    save_model(model, card, tmp_path / "final_model.joblib")
+    return load_model(tmp_path / "final_model.joblib")
+
+
+def _history(start, n_days, spike=None):
+    rows = []
+    for i in range(n_days):
+        d = date.fromisoformat(start) + timedelta(days=i)
+        views, purchase = 1000, 20 + i % 7
+        if spike is not None and d.isoformat() == spike:
+            views, purchase = 3000, 80
+        rows.append({"date": d.isoformat(), "category_id": "1", "views": views, "cart": 50, "purchase": purchase})
+    return pd.DataFrame(rows)
+
+
+def test_predictor_promo_days_argument_changes_forecast(tmp_path):
+    predictor = _promo_predictor(tmp_path)
+    hist = _history("2020-05-01", 21)
+    plain = predictor.predict(hist, promo_days=[])["1"]["forecast"]
+    promo = predictor.predict(hist, promo_days=["2020-05-20", "2020-05-21"])["1"]["forecast"]
+    assert promo == pytest.approx(plain + 100, rel=1e-6)
+
+
+def test_predictor_detects_promo_days_from_upload(tmp_path):
+    predictor = _promo_predictor(tmp_path)
+    flat = predictor.predict(_history("2020-05-01", 21))["1"]
+    spiked = predictor.predict(_history("2020-05-01", 21, spike="2020-05-19"))["1"]
+    assert spiked["forecast"] > flat["forecast"]
+    assert "promo_days_unknown" not in flat["warnings"]
+
+
+def test_predictor_warns_when_promo_days_cannot_be_detected(tmp_path):
+    predictor = _promo_predictor(tmp_path)
+    got = predictor.predict(_history("2020-05-01", 7))["1"]
+    assert "promo_days_unknown" in got["warnings"]
+    assert "promo_days_unknown" not in predictor.predict(_history("2020-05-01", 7), promo_days=[])["1"]["warnings"]
+
+
+def test_predictor_uses_card_promo_days_inside_training_period(tmp_path):
+    predictor = _promo_predictor(tmp_path)
+    hist = _history("2019-10-01", 7)
+    got = predictor.predict(hist)["1"]
+    assert got["forecast"] == pytest.approx(predictor.predict(hist, promo_days=["2019-10-05"])["1"]["forecast"])
+    assert "promo_days_unknown" not in got["warnings"]
+
+
+def test_predictor_weekly_average_uses_up_to_four_weeks(tmp_path):
+    predictor = _promo_predictor(tmp_path)
+    long = _history("2020-05-01", 35)
+    long.loc[long.index[-7:], "purchase"] = 100
+    got = predictor.predict(long, promo_days=[])["1"]
+    ref = long.tail(28)
+    assert got["baseline_last_week"] == pytest.approx(700)
+    assert got["baseline_weekly_average"] == pytest.approx(ref["purchase"].sum() / 4)
+    assert got["baseline_weekly_average"] != pytest.approx(got["baseline_last_week"])
+    assert predictor.predict(_history("2020-05-01", 20), promo_days=[])["1"]["baseline_weekly_average"] == pytest.approx(_history("2020-05-01", 20).tail(14)["purchase"].sum() / 2)
+    assert predictor.predict(_history("2020-05-01", 13), promo_days=[])["1"]["baseline_weekly_average"] is None
+    gap = _history("2020-05-01", 28).drop(index=10)
+    assert predictor.predict(gap, promo_days=[])["1"]["baseline_weekly_average"] == pytest.approx(gap.tail(14)["purchase"].sum() / 2)
 
 
 def test_product_home_engine_trains_on_seen_categories_only():

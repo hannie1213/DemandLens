@@ -1,5 +1,10 @@
 # Individual contribution to data quality and time splitting
 
+> **Historical record (two-month data).** This document describes the October-November 2019 table
+> (61 days) used before the data was extended. The current five-month dataset (October 2019 -
+> February 2020, 152 days), its time split and the model results are in
+> [data_processing_product_home.md](data_processing_product_home.md) and the README.
+
 Name and student ID: [TO BE COMPLETED]. Actual Git branch and commit references: [TO BE COMPLETED].
 
 ## Scope and inputs

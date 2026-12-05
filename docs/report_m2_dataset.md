@@ -1,5 +1,10 @@
 # Data: Sources, Scale, Aggregation Pipeline, and Limitations (M2 report section draft)
 
+> **Historical record (two-month data).** This document describes the October-November 2019 table
+> (61 days) used before the data was extended. The current five-month dataset (October 2019 -
+> February 2020, 152 days), its time split and the model results are in
+> [data_processing_product_home.md](data_processing_product_home.md) and the README.
+
 > Handoff note: this is the English draft of the **Data & Preprocessing** chapter
 > section owned by M2 (reading & aggregation; quality audit, category selection,
 > and splitting are written by M3). All numbers were measured on this machine by

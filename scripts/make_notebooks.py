@@ -28,6 +28,7 @@ def build_01() -> nbf.NotebookNode:
     nb = nbf.v4.new_notebook()
     nb.cells = [
         md("# 01 · Raw Data Inspection (M2)\n\n"
+           "> **Two-month data.** This notebook belongs to the earlier October-November 2019 pipeline (61 days). The five-month dataset (October 2019 - February 2020, 152 days) and the models are covered in `05_baselines_models.ipynb` and `docs/data_processing_product_home.md`; the five-month EDA figures come from `scripts/run_eda_five_month.py`.\n\n"
            "Inspect the structure, event types, missing values, and date coverage of the raw event CSV. "
            "To reproduce quickly on a normal laptop, this uses the **Cosmetics Shop 2019-Oct** file "
            "(~85 MB compressed) as a demo; the monthly files of the main Multi-category Store dataset are "
@@ -99,8 +100,9 @@ def build_02() -> nbf.NotebookNode:
     nb = nbf.v4.new_notebook()
     nb.cells = [
         md("# 02 · Daily Aggregate Build (M2)\n\n"
+           "> **Two-month data.** This notebook belongs to the earlier October-November 2019 pipeline (61 days). The five-month dataset (October 2019 - February 2020, 152 days) and the models are covered in `05_baselines_models.ipynb` and `docs/data_processing_product_home.md`; the five-month EDA figures come from `scripts/run_eda_five_month.py`.\n\n"
            "Demonstrates `demandlens.data.aggregate` and actually runs it on a small file, "
-           "then loads the official product `daily_all_categories.csv` (Multi-category Store, 7 months, "
+           "then loads the official product `daily_all_categories.csv` (Multi-category Store, October-November 2019, "
            "produced in bulk on this machine by `scripts/build_daily.py`) for a summary check."),
         md("## Pipeline (per assignment 3.5)\n\n"
            "raw event CSV -> chunked read (1M rows/chunk) -> parse time and event type -> "

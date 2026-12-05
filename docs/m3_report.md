@@ -1,5 +1,10 @@
 # Data Quality Category Selection and Time Splitting
 
+> **Historical record (two-month data).** This document describes the October-November 2019 table
+> (61 days) used before the data was extended. The current five-month dataset (October 2019 -
+> February 2020, 152 days), its time split and the model results are in
+> [data_processing_product_home.md](data_processing_product_home.md) and the README.
+
 Author: [Name and student ID]. Date: 20 November 2026.
 
 We checked the supplied daily tables and prepared category candidates for later model comparison. This section covers data quality, category selection, calendar completion and time splitting. Raw-file loading and aggregation are described in the data preparation section. Features and model results are not included here.
@@ -121,7 +126,7 @@ The primary validation set contains one weekly target period shared by ten or tw
 
 ### Limitations
 
-The primary input covers two months, below the formal requirement of at least four months. Under the current boundaries, it produces no 28-day training samples. The longer cosmetics history cannot replace the missing primary history, and both cosmetics candidates still contain 71 unknown category-days. Sparse category names limit interpretation, and neither dataset is established as a Southeast Asian sample.
+At the time of this report the primary input covered two months, below the formal requirement of at least four months, and produced no 28-day training samples. This has since been resolved: the five-month product-home table (October 2019 - February 2020, 152 days) meets the requirement and supports 7-, 14- and 28-day lookbacks (see data_processing_product_home.md). Both cosmetics candidates still contain 71 unknown category-days. Sparse category names limit interpretation, and neither dataset is established as a Southeast Asian sample.
 
 We will compare both candidate sizes after models are available. Model training and metrics are part of the model evaluation work. The final count should be selected using validation results before final testing. We do not report comparative model results here.
 

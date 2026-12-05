@@ -28,7 +28,6 @@ datasets:
     - 2019-Dec
     - 2020-Jan
     - 2020-Feb
-    - 2020-Apr
     output: daily_all_categories_cosmetics.csv
     role: external_validation_candidate
 seed: 42

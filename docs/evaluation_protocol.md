@@ -1,5 +1,10 @@
 # M3 category and time split protocol
 
+> **Historical record (two-month data).** This document describes the October-November 2019 table
+> (61 days) used before the data was extended. The current five-month dataset (October 2019 -
+> February 2020, 152 days), its time split and the model results are in
+> [data_processing_product_home.md](data_processing_product_home.md) and the README.
+
 ## Confirmed comparison arrangement
 
 On 20 November 2026, the user confirmed M1's arrangement to retain both 10-category and 20-category candidates and compare them after models are available. Neither count is the final choice. This confirmation does not assert approval of every threshold or date. The full protocol freeze remains pending. Model comparisons belong to M5/M6; final category count must be chosen using validation results before final test evaluation.

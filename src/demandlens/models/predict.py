@@ -6,11 +6,14 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from ..data.quality import parse_day
 from ..features.build_features import build_features
-from ..features.events import EVENT_FEATURES, add_event_features
-from .baselines import last_week, weekly_average
+from ..features.events import EVENT_FEATURES, add_event_features, detect_site_events
+from .baselines import last_week
 
 REQUIRED_COLUMNS = ("date", "category_id", "views", "cart", "purchase")
+REFERENCE_DAYS = 28
+MIN_REFERENCE_WEEKS = 2
 
 
 class Predictor:
@@ -74,7 +77,46 @@ class Predictor:
         }
         return window, daily
 
-    def _warnings(self, cid, row):
+    def _uses_events(self):
+        return any(c in EVENT_FEATURES for c in self.feature_cols)
+
+    def _promo_days(self, df, promo_days):
+        if promo_days is not None:
+            days = {pd.Timestamp(d).date().isoformat() for d in promo_days}
+            return days, set()
+        known = set(self.card.get("events", {}).get("promo_days", []))
+        period = self.card.get("training_period", {})
+        low, high = period.get("input_start"), period.get("target_end")
+        rows = [
+            {"date": d.date().isoformat(), "views": v, "cart": c, "purchase": p}
+            for d, v, c, p in df[["date", "views", "cart", "purchase"]].itertuples(index=False)
+        ]
+        table = detect_site_events(rows)["table"]
+        promo, unknown = set(), set()
+        for day, flagged, has_ref in table[["promo", "has_reference"]].itertuples():
+            if low and high and low <= day <= high:
+                if day in known:
+                    promo.add(day)
+            elif has_ref:
+                if flagged:
+                    promo.add(day)
+            else:
+                unknown.add(day)
+        return promo, unknown
+
+    @staticmethod
+    def _weekly_average(group):
+        group = group.sort_values("date")
+        dates = group["date"].to_list()
+        n = 1
+        while n < min(len(dates), REFERENCE_DAYS) and (dates[-n] - dates[-n - 1]).days == 1:
+            n += 1
+        weeks = n // 7
+        if weeks < MIN_REFERENCE_WEEKS:
+            return None
+        return float(group["purchase"].tail(7 * weeks).sum()) / weeks
+
+    def _warnings(self, cid, row, window=None, unknown_promo=()):
         notes = []
         if self.card.get("use_category") and cid not in self.card["training_categories"]:
             notes.append("category_not_in_training_set")
@@ -84,10 +126,19 @@ class Predictor:
             notes.append("last_week_purchases_outside_training_range")
         if value == 0:
             notes.append("no_purchases_in_last_week")
+        if window is not None and unknown_promo and self._uses_events():
+            start = parse_day(window["input_start_date"])
+            end = parse_day(window["input_end_date"])
+            days = {(start + timedelta(days=i)).isoformat() for i in range((end - start).days + 1)}
+            if days & set(unknown_promo):
+                notes.append("promo_days_unknown")
         return notes
 
-    def predict(self, history_df):
+    def predict(self, history_df, promo_days=None):
         df = self._prepare(history_df)
+        promo, unknown = (set(), set())
+        if self._uses_events():
+            promo, unknown = self._promo_days(df, promo_days)
         result = {}
         for cid, group in df.groupby("category_id", sort=True):
             window, daily = self._window(group)
@@ -97,17 +148,17 @@ class Predictor:
                 "holidays": self.card.get("holidays", []),
             }
             row = build_features([window], config, self.card["use_behavior"], self.card["use_category"])[0]
-            if any(c in EVENT_FEATURES for c in self.feature_cols):
-                row = add_event_features([row], self.card.get("events", {}))[0]
+            if self._uses_events():
+                row = add_event_features([row], {"promo_days": sorted(promo)})[0]
             x = pd.DataFrame([{c: float(row[c]) for c in self.feature_cols}], columns=self.feature_cols)
             forecast = float(np.clip(self.model.predict(x)[0], 0, None))
             result[cid] = {
                 "forecast": forecast,
                 "baseline_last_week": float(last_week([window], daily)[0]),
-                "baseline_weekly_average": float(weekly_average([window], daily)[0]),
+                "baseline_weekly_average": self._weekly_average(group),
                 "target_start_date": window["target_start_date"],
                 "target_end_date": window["target_end_date"],
-                "warnings": self._warnings(cid, row),
+                "warnings": self._warnings(cid, row, window, unknown),
             }
         return result
 

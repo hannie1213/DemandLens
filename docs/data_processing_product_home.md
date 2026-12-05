@@ -11,7 +11,8 @@ Configuration: `config/product_home.yaml`. Tests: `tests/test_product_home.py`.
 
 The multi-category store data (REES46) has one row per event with `product_id`,
 `category_id` and `category_code`. Kaggle hosts October and November 2019; December
-2019 to April 2020 are only on the REES46 open-data site.
+2019 onwards is only on the REES46 open-data site. This project uses October 2019 to
+February 2020.
 
 In December 2019 the store re-organised its category IDs:
 
@@ -147,6 +148,13 @@ python scripts/experiments/product_home/run_models.py --profile two_month
 - 257 of the 427 eligible categories have no `category_code` in the raw data; they are
   identified by ID and top brands.
 - The window ends on 29 February 2020 to avoid COVID-19 effects in March and April.
+- Public holidays are not used: the five-month runs pass an empty holiday list, so the
+  `cal_target_holiday` feature is always 0. Christmas, New Year and the February
+  promotions enter the model only through the detected site-wide promotion and outage days.
+- Only purchase outages are detected. Site-wide views drop to 9% of normal on
+  27 February 2020 (57% and 72% on 28-29 February; `site_events.csv`) and are not
+  flagged or imputed. No validation or test input window includes these days, but a
+  forecast made from them would see unusually low view counts.
 
 ## 7. Modelling results
 
@@ -154,37 +162,42 @@ Script: `scripts/experiments/product_home/run_models.py`. One global model for a
 categories, trained on the 299 "seen" categories; the 128 "held-out" categories are
 never used for training. Rolling-origin CV uses 8 weekly origins (30 Nov 2019 -
 18 Jan 2020); the test uses the 4 February 2020 origins. Baseline A = last week's
-purchases, baseline B = weekly average over the lookback. Site-wide promotion days (16)
-and outage days (15 Nov, 1-2 Jan) are detected from the data; outage days are imputed.
-9 models x 4 target types x 3 lookbacks were compared, and the best six model families
-were tuned (`cv_summary.csv`, `cv_all_configs.csv`, `test_summary.csv`; tuning in `reports/tables/e6_tuning_results.csv`).
+purchases, baseline B = weekly average over the lookback. Site-wide promotion days (36)
+and outage days (15 Nov, 1-2 Jan) are detected from the data. A day is compared with
+the median of the previous 15 days only, so the detection never reads later days.
+Outage-day purchases are imputed from the views-to-purchase rate of the previous 7 days.
+9 models x 4 target types x 3 lookbacks were compared. Six model families were then
+tuned: XGBoost, LightGBM and CatBoost, plus the three best other families that have
+hyperparameters (decision tree, AdaBoost, SVR) (`cv_summary.csv`, `cv_all_configs.csv`,
+`test_summary.csv`; tuning in `reports/tables/e6_tuning_results.csv`).
 
 Improvement in MAE over baseline A (positive = better), seen / held-out categories:
 
 | Configuration | CV Dec-Jan | Test Feb |
 |---|---:|---:|
-| Decision tree, relative target, lookback 7 (lowest CV MAE) | -3% / +2% | +18% / -4% |
-| Linear regression, log-ratio target, lookback 7 | -25% / -9% | +29% / +13% |
-| Baseline B, 28-day weekly average | -66% / -50% | +26% / +14% |
+| CatBoost, log-ratio target, lookback 14 (lowest CV MAE) | -2% / -3% | +21% / +20% |
+| Linear regression, relative target, lookback 7 | -19% / -27% | +11% / +20% |
+| Baseline B, 28-day weekly average | -61% / -45% | +25% / +14% |
 
 Findings:
 
 - In the December-January CV period (Christmas peak, New Year outage), no model beats
-  "same as last week". The selected tree is the configuration closest to it.
+  "same as last week". The tuned CatBoost model is the configuration closest to it.
 - In February, most models beat last week, but so does the plain 4-week average
-  (+26%): the gain there comes mainly from smoothing a promotion-heavy month.
-- The linear log-ratio model is the best on the February test weeks but among the worst
-  in CV. On the original two-month data its 14-day version is the best configuration
-  (+27% / +28%) and its 7-day version is not (-15% / +2%). Its ranking depends on the
-  period and the lookback, so it cannot be selected without looking at test results.
-- Among unshrunk models, the rule (lowest CV MAE on seen categories) picks the decision
-  tree (max_depth 5, min_samples_leaf 10), relative target, lookback 7. The final model
-  is chosen after the shrinkage step below.
+  (+25%): the gain there comes mainly from smoothing a promotion-heavy month.
+- LightGBM, XGBoost and random forest are the best on the February test weeks
+  (+24% to +33% on seen categories) but worse than last week in CV. On the original
+  two-month data the linear log-ratio model with a 14-day lookback is the best
+  configuration (+26% / +26%). Rankings depend on the period and the lookback, so they
+  cannot be selected without looking at test results.
+- Among unshrunk models, the rule (lowest CV MAE on seen categories) picks the CatBoost
+  model (depth 6, 500 iterations, learning rate 0.1, MAE loss), log-ratio target,
+  lookback 14. The final model is chosen after the shrinkage step below.
 
-**Week-by-week view.** The high test scores of the linear and boosting models are not
-tied to promotion weeks: the linear log-ratio model gains up to +73% in some weeks and
-loses up to -354% in others, with and without promotions. The decision tree stays
-within -45% / +50% of last week.
+**Week-by-week view.** Pooled scores hide large weekly swings. The final model below
+ranges from -55% to +71% against last week across the seven CV weeks, and from -89% to
++23% across the four test weeks. Smartphones carry about half of the test error and a
+third of the CV error, so one category drives most of these swings.
 
 **Shrinking towards last week** (`scripts/experiments/product_home/run_shrink.py`,
 `shrink_cv.csv`, `shrink_test.csv`). Forecast = last week + w x (model - last week),
@@ -193,24 +206,28 @@ the pair was then scored once on the test:
 
 | | CV Dec-Jan | Test Feb | Categories beating last week (test) |
 |---|---:|---:|---:|
-| Decision tree, w = 1 | -3% / +2% | +18% / -4% | 46% / 38% |
-| Linear log-ratio, w = 0.1 (chosen) | +1.7% / +1.2% | +7.2% / +7.2% | 83% / 83% |
+| CatBoost, w = 1 | -2% / -3% | +21% / +20% | 80% / 73% |
+| Linear relative, w = 0.4 (chosen) | +20.5% / +6.6% | +6.7% / +18.0% | 76% / 78% |
 
-The shrunk linear model is the only configuration that beats last week in the CV, and
-it beats it in all four test weeks, on seen and held-out categories alike. The gain is
-small. For the other model families the CV-optimal weight is 0 (no model contribution).
+The shrunk linear model has the lowest CV MAE. Its CV gain comes mostly from the week
+after New Year (origin 4 January, +71%), and in the test week from 2 February it is 89%
+worse than last week because it forecast a 12% rise for smartphones that did not happen.
+The CV-optimal weight is 0.4 for CatBoost, 0.2 for LightGBM, 0.1 for random forest and 0
+(no model contribution) for AdaBoost, XGBoost, SVR, KNN and the decision tree.
 
 **Scope.** The requirements name KNN, decision tree and random forest as the models. Linear
 regression, SVR, AdaBoost, XGBoost, LightGBM and CatBoost were added as an extension.
-With shrinkage, the CV-optimal weight is 0 for KNN, the decision tree and random forest,
-so none of the three required models beats last week in the validation period.
+With shrinkage, the CV-optimal weight is 0 for KNN and the decision tree. Random forest
+with w = 0.1 is +1.0% better than last week on seen categories in CV and 0.7% worse on
+held-out ones, so none of the three required models clearly beats last week in the
+validation period.
 
-**Final model.** The CV-chosen pair, `forecast = last week + 0.1 x (linear regression,
-log-ratio target, lookback 7, input-window promotion features - last week)`, is refit
+**Final model.** The CV-chosen pair, `forecast = last week + 0.4 x (linear regression,
+relative target, lookback 7, input-window promotion features - last week)`, is refit
 on all seen-category windows and saved as `models/final_model.joblib` with
 `models/model_card.json` (`ShrinkToLastWeekRegressor`; the website predictor loads it
-unchanged). Because it moves only 10% away from last week, it follows sharp swings
-slowly: for smartphones in 23-29 February it forecasts 145,654 against an actual 94,719
+unchanged). Because it moves only 40% away from last week, it follows sharp swings
+slowly: for smartphones in 23-29 February it forecasts 163,976 against an actual 94,719
 after a promotion week of 146,324. The website should therefore show it next to the two
 baselines the predictor already returns.
 
@@ -222,10 +239,9 @@ the test score is not entirely untouched by the decision to try it.
 stage 1 and the test on the original `daily_all_categories.csv` (468 eligible
 categories, lookbacks 7 and 14, test origins 16 and 23 November, so the test weeks are
 17-30 November; `reports/tables/product_home/two_month_check/`). It also scores the
-final model (row `final`): +0.6% on seen and on held-out categories, better than last
-week on 88% / 86% of categories, +6.6% and -1.9% in the two test weeks. The best
+final model (row `final`): -9.9% on seen and -4.0% on held-out categories, better than
+last week on 40% / 42% of categories, +9% and -19% in the two test weeks. The best
 two-month configuration is the linear log-ratio model with a 14-day lookback
-(+27% / +28%). As on the five-month data, last week is hard to beat on average, the
-ranking of the unshrunk models depends on the period, and the final model stays close
-to last week. These conclusions therefore do not depend on the product-home
-reconstruction of December-February.
+(+26% / +26%). As on the five-month data, last week is hard to beat on average and the
+ranking of the models depends on the period. The final model does not carry over to
+the two-month data, so its five-month gain should not be read as a general result.

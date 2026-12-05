@@ -1,6 +1,8 @@
 # DemandLens Data Dictionary (owned by M2)
 
-Applies to: raw event log → daily aggregated table `daily_all_categories.csv` (contract 3.6).
+Applies to: raw event log → daily aggregated tables. The main table is the five-month
+`daily_product_home_2019Oct-2020Feb.csv` (section 6); sections 2-5 describe the earlier two-month
+table `daily_all_categories.csv` (contract 3.6), which is kept for the two-month pipeline and the robustness check.
 Primary dataset: Multi-category Store (large multi-category e-commerce, released by Rees46); external-validation candidate: Cosmetics Shop.
 Both datasets share the same field structure and processing rules.
 
@@ -71,3 +73,47 @@ Columns: `date, split, eval_block_start`.
 - eval_block_start: the start day of a non-overlapping 7-day evaluation block (only val/test dates have a value),
   used to avoid highly correlated evaluation from consecutive sliding windows; a trailing interval shorter than 7 days does not participate in evaluation.
 - This file is M2's draft; the final boundaries are written to `config/config.yaml` and frozen after M3's audit.
+
+## 6. Five-month Tables (product-home categories, October 2019 - February 2020)
+
+Built by `scripts/build_product_home.py` from `config/product_home.yaml`; method and checks in
+`docs/data_processing_product_home.md`.
+
+### `data/processed/daily_product_home_2019Oct-2020Feb.csv` (main daily table)
+
+Same columns and semantics as section 2 (`date, category_id, category_code, views, cart, purchase`),
+with these differences:
+
+- Period 2019-10-01 to 2020-02-29 (152 UTC days); 96,408 rows; 690 categories.
+- `category_id` is the product's **home category**: the pre-December 2019 category ID that held most of
+  the product's events in October and November 2019. All of a product's events in any month are counted
+  under its home. New products after November inherit a home only under the 80% rule; otherwise their
+  events are dropped (0.2% / 0.7% / 1.1% of purchases in December / January / February).
+- `category_code` comes from October and November only; post-December codes are never used.
+- As in section 2, a missing (date, category) row is not zero-filled. Modelling uses the 427 eligible
+  categories, which have a row on all 152 days.
+
+### `data/processed/category_names.csv` (one row per home category, 690 rows)
+
+| Column | Description |
+|---|---|
+| category_id | Home category ID |
+| category_code | Most frequent October-November code; empty when the category never had one |
+| n_codes_seen | Number of distinct non-empty codes seen in October-November |
+| top_brands | Up to three most frequent brands, used to label unnamed categories |
+| n_products | Number of products whose home is this category |
+| top, l2 | First one and two levels of `category_code` |
+| purchase_share | Share of all five-month purchases |
+| eligible | Meets the eligibility rules (all 152 days, at least 7 October purchases, at most 20% estimated dropped after December) |
+| split | `g20` (M3 selected categories), `seen` (training), `held_out` (never trained on) or `-` (not eligible) |
+
+### `data/processed/categories_for_website.csv` (427 eligible categories)
+
+`category_id, display_name, category_code, top_brands, purchase_share, split, has_name`.
+`display_name` is a readable label for the website: the category name when there is one, otherwise
+"Unnamed category" with its top brands. `has_name` is false for the 257 categories without a code.
+
+### `config/category_split_product_home.json`
+
+Lists of category IDs: `eligible` (427), `g10` (10), `g20` (20), `seen` (299, includes `g20`),
+`held_out` (128), plus `days` (152).

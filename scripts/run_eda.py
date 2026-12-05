@@ -5,7 +5,7 @@ Usage (from the demandlens project root):
 
 Reads config/config.yaml for the primary (multi_store) development window and
 the 10-category daily table path, then writes 5 PNG figures under
-reports/figures/.
+reports/figures/two_month_dev/.
 
 Scope (spec "EDA, windows & features"):
   * uses ONLY the development window (no validation/test leakage);
@@ -13,7 +13,7 @@ Scope (spec "EDA, windows & features"):
   * dependency-light: standard-library CSV + numpy + matplotlib
     (mirrors src/demandlens/data/quality.py, which is stdlib-only).
 
-Figures written (default reports/figures/):
+Figures written (default reports/figures/two_month_dev/):
   eda_category_concentration.png  — category concentration
   eda_zero_purchase.png           — zero-purchase ratio
   eda_weekday.png                 — weekday effect
@@ -321,7 +321,7 @@ def resolve(cfg: dict):
 def main() -> None:
     cfg = load_config(PROJECT_ROOT / "config" / "config.yaml")
     dev_start, dev_end, csv_path = resolve(cfg)
-    out_dir = PROJECT_ROOT / "reports" / "figures"
+    out_dir = PROJECT_ROOT / "reports" / "figures" / "two_month_dev"
 
     run_all(csv_path, dev_start, dev_end, out_dir)
     print(f"[figures written to] {out_dir}")

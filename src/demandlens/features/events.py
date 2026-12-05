@@ -20,15 +20,15 @@ def site_totals(daily_rows):
     return df.groupby("date")[["views", "cart", "purchase"]].sum().sort_index()
 
 
-def detect_site_events(daily_rows, window=15, promo_view_ratio=1.2, promo_purchase_ratio=1.3, outage_purchase_ratio=0.2, outage_view_floor=0.7):
+def detect_site_events(daily_rows, window=15, promo_view_ratio=1.2, promo_purchase_ratio=1.3, outage_purchase_ratio=0.2, outage_view_floor=0.6, min_periods=5):
     site = site_totals(daily_rows)
-    ref_p = site["purchase"].rolling(window, center=True, min_periods=5).median()
-    ref_v = site["views"].rolling(window, center=True, min_periods=5).median()
+    ref_p = site["purchase"].rolling(window, min_periods=min_periods).median().shift(1)
+    ref_v = site["views"].rolling(window, min_periods=min_periods).median().shift(1)
     p_ratio = site["purchase"] / ref_p
     v_ratio = site["views"] / ref_v
     outage = (p_ratio < outage_purchase_ratio) & (v_ratio >= outage_view_floor)
     promo = ((v_ratio >= promo_view_ratio) | (p_ratio >= promo_purchase_ratio)) & ~((p_ratio < outage_purchase_ratio) & (v_ratio < promo_view_ratio))
-    table = pd.DataFrame({"purchase_ratio": p_ratio, "view_ratio": v_ratio, "promo": promo, "purchase_outage": outage})
+    table = pd.DataFrame({"purchase_ratio": p_ratio, "view_ratio": v_ratio, "promo": promo, "purchase_outage": outage, "has_reference": ref_p.notna() & ref_v.notna()})
     return {
         "promo_days": sorted(table.index[table["promo"]]),
         "outage_days": sorted(table.index[table["purchase_outage"]]),
@@ -43,9 +43,7 @@ EVENT_SETS = {
 }
 
 
-def impute_outage_purchases(daily_rows, outage_days):
-    import numpy as np
-
+def impute_outage_purchases(daily_rows, outage_days, days_before=7):
     df = pd.DataFrame(daily_rows)
     for c in ("views", "cart", "purchase"):
         df[c] = df[c].astype(float)
@@ -57,7 +55,7 @@ def impute_outage_purchases(daily_rows, outage_days):
         ok = ~g.date.isin(outage)
         for i in np.where(~ok.to_numpy())[0]:
             day = g.d.iloc[i]
-            near = g[ok & (g.d >= day - pd.Timedelta(days=7)) & (g.d <= day + pd.Timedelta(days=7))]
+            near = g[ok & (g.d >= day - pd.Timedelta(days=days_before)) & (g.d < day)]
             rate = near.purchase.sum() / near.views.sum() if near.views.sum() else 0.0
             g.iloc[i, g.columns.get_loc("purchase")] = round(g.views.iloc[i] * rate)
         out.append(g)
