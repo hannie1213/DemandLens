@@ -344,14 +344,18 @@ Title: **Evaluation: baseline-relative, not raw accuracy**
 
 ---
 
-## 中文说明（不进正文）
+## Notes for the group (not part of the report text)
 
-1. 全文英文，按学院报告语体写的，可直接粘进 M1 的统稿文档；test 数已按冻结跑结果填好，
-   验证期数保留在旁边做对照，请不要把两列混着引用。
-2. 三张图对应：§2.1 → `reports/figures/e1_model_comparison.png`；§2.4 → `e5_category_errors.png`；
-   §3.1 → `feature_importance.png`。三张图都是验证期数据，test 只有表，正文里别写成"test 图"。
-3. §3.2 那六条 limitations 是必须写的，尤其第 1 条（缩水权重不迁移）和第 2 条（促销标签轻微
-   前视）—— 不写等于把 reviewer 的问题藏起来，写了反而是加分项。第 1 条是 test 暴露出来的，
-   别删。
-4. 结论段刻意没有把"我们的模型多强"写在前面：验证期 +1.66% 是个诚实的小胜，test 期 +7.18%
-   更大但也更依赖时段相似度。这么写比吹容量更抗追问。
+1. The text above is written in English in the report style and can be pasted directly into
+   M1's combined draft. The test numbers come from the frozen run; the validation numbers are
+   kept beside them for comparison. Do not mix the two columns when quoting.
+2. Figures: §2.1 → `reports/figures/e1_model_comparison.png`; §2.4 → `e5_category_errors.png`;
+   §3.1 → `feature_importance.png`. All three show validation data; the test results exist only
+   as tables, so do not call them "test figures" in the text.
+3. The six limitations in §3.2 must stay, especially no. 1 (the shrink weight does not transfer)
+   and no. 2 (promotion labels are mildly forward-looking). Leaving them out would hide the
+   questions a reviewer will ask; stating them counts in our favour. No. 1 was revealed by the
+   test run, so do not delete it.
+4. The conclusion deliberately does not lead with how strong the model is: +1.66% on validation
+   is an honest small win, and +7.18% on test is larger but depends more on how similar the
+   periods are. This framing holds up better under questioning than claims about model capacity.
