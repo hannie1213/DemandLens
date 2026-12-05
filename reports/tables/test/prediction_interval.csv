@@ -1,0 +1,5 @@
+level,band,coverage_loo_mean,coverage_loo_min,coverage_loo_max,mean_width,n_samples,n_origins
+0.5000,10.9800,,,,21.0741,1708,4
+0.8000,51.1740,,,,87.8574,1708,4
+0.9000,116.7040,,,,182.5579,1708,4
+0.9500,253.6460,,,,358.4670,1708,4
