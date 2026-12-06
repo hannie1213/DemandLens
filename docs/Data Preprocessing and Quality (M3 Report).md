@@ -1,11 +1,6 @@
 # Data Preprocessing and Quality (M3 Report)
 
-> **Historical record (two-month data).** This document describes the October-November 2019 table
-> (61 days) used before the data was extended. The current five-month dataset (October 2019 -
-> February 2020, 152 days), its time split and the model results are in
-> [data_processing_product_home.md](data_processing_product_home.md) and the README.
-
-Author: [Name and student ID]. Date: 20 November 2026.
+Author: [Name and student ID]. Date: 2026.
 
 ## 1 Data Quality Audit
 
