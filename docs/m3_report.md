@@ -44,13 +44,13 @@ An earlier project method linked old and new IDs, but these links could merge un
 
 The classification of goods has four steps.
 
-### For each product observed in October or November, select the category with the highest total event count across those two months. Ties are resolved by purchase count, followed by the smaller category ID.
+### 1 For each product observed in October or November, select the category with the highest total event count across those two months. Ties are resolved by purchase count, followed by the smaller category ID.
 
-### The events of the same goods in subsequent months continue to be counted under the same "home" category, maintaining the category definition before December.
+### 2 The events of the same goods in subsequent months continue to be counted under the same "home" category, maintaining the category definition before December.
 
-### Check the event attribution of the new goods that first appeared in December and later. If one "home" category accounts for at least 80% of the events of the known goods, the new goods inherit that "home", otherwise their events are dropped.
+### 3 Check the event attribution of the new goods that first appeared in December and later. If one "home" category accounts for at least 80% of the events of the known goods, the new goods inherit that "home", otherwise their events are dropped.
 
-### Category names only use October and November records. And the most frequent category_code is selected. When there is no name, retain the ID and use the top three brands with the most events as supporting display information.
+### 4 Category names only use October and November records. And the most frequent category_code is selected. When there is no name, retain the ID and use the top three brands with the most events as supporting display information.
 
 The five-month qualified category must meet three conditions simultaneously: 152 days of records every day; no less than seven purchases in October 2019; and the estimated discarded purchase ratio from December onwards does not exceed 20%. Among them, the denominator of the loss ratio is the sum of the retained purchases and the estimated discarded purchases. This filtering condition is set to reduce the underestimation of the sequence caused by the classification of losses.
 
