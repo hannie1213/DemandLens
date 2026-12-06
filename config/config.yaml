@@ -41,10 +41,15 @@ task:
 calendar:
   # Public holidays used by cal_target_holiday (deterministic, known ahead of
   # the forecast origin). Malaysian (federal) public holidays within the data
-  # range; adjust to the dataset's region, or leave empty to disable the flag.
+  # range (2019-10 through 2020-02: multi_store, cosmetics and product_home);
+  # adjust to the dataset's region, or leave empty to disable the flag.
   holidays:
   - '2019-10-27'  # Deepavali
   - '2019-11-09'  # Prophet Muhammad's Birthday (Maulidur Rasul)
+  - '2019-12-25'  # Christmas Day
+  - '2020-01-01'  # New Year's Day
+  - '2020-01-25'  # Chinese New Year (Day 1)
+  - '2020-01-26'  # Chinese New Year (Day 2)
 m3:
   default_dataset: all
   sources:
