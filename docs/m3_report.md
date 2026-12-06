@@ -66,6 +66,7 @@ The monthly coverage table separates events into direct home assignment, inherit
 
 Table 2: Monthly coverage by purchase events
 | Month | Purchases | Via home | Inherited | Dropped |
+|---|---|---|---|---|
 | 2019-12 | 1,162,048 | 97.8% | 1.9% | 0.24% |
 | 2020-01 | 835,007 | 94.5% | 4.8%	 | 0.72% |
 | 2020-02 | 1,200,288 | 89.1% | 9.8% | 1.13% |
@@ -96,6 +97,7 @@ The five-month process uses rolling validation. Each fold’s training range fol
 
 Table 3: Window counts
 | Input days | Total windows | Validation windows |	Test windows | Training categories | Held-out categories |
+|---|---|---|---|---|---|
 | 7 |	59,353 | 2,989 | 1,708 | 299 | 128 |
 | 14 | 56,364	|	2,989	| 1,708	| 299	| 128 |
 | 28 | 50,386	| 2,989	| 1,708	| 299	| 128 |
