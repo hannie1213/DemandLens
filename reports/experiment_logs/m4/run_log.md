@@ -68,3 +68,7 @@ Two ablation switches for M6: `use_behavior=False` keeps purchase+calendar only;
 ## Remaining items
 
 Final category count (10 vs 20) is chosen later by validation. The 28-day zero-train limitation requires a data/scope decision before any 28-day training run. EDA/feature report text, the PPT page and the M7 chart component are written separately from this execution log.
+
+## Note of 6 December 2026
+
+`cal_target_month` was removed from `build_features.py` (see the change log in `docs/evaluation_protocol.md`). `python scripts/build_features.py` was run again: `data/processed/windows_lookback{7,14,28}.csv` now carry 27 features instead of the 28 recorded above; the same rows, and every other column unchanged.

@@ -20,7 +20,7 @@ import pandas as pd
 
 from functools import reduce
 import numpy as np
-from .metrics import (category_beat_summary, improvement_from_mae, per_category_table,
+from .metrics import (avg_relative_mae, category_beat_summary, improvement_from_mae, per_category_table,
                       per_origin_errors, spread_summary, summarize)
 
 REQUIRED_COLS = [
@@ -203,7 +203,7 @@ def compare_entries(preds, split, entries, groups=None):
             # against the one-week baseline.
             is_reference = label == "baseline_A" or label.startswith("B_L")
             if is_reference:
-                row.update({"improve_vs_A": np.nan, "improve_vs_B": np.nan,
+                row.update({"improve_vs_A": np.nan, "improve_vs_B": np.nan, "avg_rel_improve_vs_A": np.nan,
                             "median_cat_improve_vs_A": np.nan, "share_cats_beating_A": np.nan})
             else:
                 row["improve_vs_A"] = improvement_from_mae(s["mae"], base_mae)
@@ -220,9 +220,11 @@ def compare_entries(preds, split, entries, groups=None):
                     b_mae = summarize(bframe.loc[shared, "y_true"], bframe.loc[shared, "y_pred"])["mae"]
                     m_mae = summarize(f.loc[shared, "y_true"], f.loc[shared, "y_pred"])["mae"]
                     row["improve_vs_B"] = improvement_from_mae(m_mae, b_mae)
+                cats = f.index.get_level_values("category_id")
+                row["avg_rel_improve_vs_A"] = 1 - avg_relative_mae(
+                    f["y_true"], f["y_pred"], refs["baseline_A"].loc[idx, "y_pred"], cats)
                 row.update(category_beat_summary(f["y_true"], f["y_pred"],
-                                                 refs["baseline_A"].loc[idx, "y_pred"],
-                                                 f.index.get_level_values("category_id"), clip=False))
+                                                 refs["baseline_A"].loc[idx, "y_pred"], cats, clip=False))
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -237,19 +239,20 @@ def e1_model_comparison(preds, split="val", groups=None):
 EXPERIMENT_BASE = {
     "source": "product_home",
     "candidate": "eligible",
-    "lookback": 7,
+    "lookback": 14,
     "model": "linear",
-    "target": "relative",
+    "target": "logratio",
     "events": "input",
     "use_behavior": True,
     "use_category": False,
-    "shrink": 0.4,
+    "shrink": 0.2,
     "seed": 42,
 }
+ARM_FIT_SCHEME = "rolling"
 ENGINE_SPLIT = {"val": "validation", "validation": "validation", "test": "test"}
 TABLE_COLS = [
     "arm", "n_available", "n_samples", "mae", "rmse", "wape",
-    "mae_baseline_A", "improve_vs_A", "improve_vs_B",
+    "mae_baseline_A", "improve_vs_A", "improve_vs_B", "avg_rel_improve_vs_A",
     "median_cat_improve_vs_A", "share_cats_beating_A",
     "delta_mae_vs_reference", "share_cats_better_than_reference",
 ]
@@ -265,7 +268,7 @@ def _experiment_run(split="val", **switches):
     """One controlled training run through M5's engine, restricted to one split."""
     from ..models.train import train_and_predict
 
-    config = {**EXPERIMENT_BASE, **switches}
+    config = {**EXPERIMENT_BASE, "fit_scheme": ARM_FIT_SCHEME, **switches}
     preds = train_and_predict(config)["predictions"]
     return preds[preds["split"] == _engine_split(split)].copy()
 
@@ -288,6 +291,7 @@ def _arm_metrics(df, label):
         "mae_baseline_A": base_a["mae"],
         "improve_vs_A": improvement_from_mae(s["mae"], base_a["mae"]),
         "improve_vs_B": improvement_from_mae(s["mae"], base_b["mae"]),
+        "avg_rel_improve_vs_A": 1 - avg_relative_mae(df["y"], df["y_pred"], df["baseline_last_week"], cid),
     }
     row.update(category_beat_summary(df["y"].to_numpy(), df["y_pred"].to_numpy(),
                                      df["baseline_last_week"].to_numpy(), cid, clip=False))
@@ -358,7 +362,7 @@ def e5_category_errors(preds, split="val", model=FINAL, groups=None):
         return preds[(preds["split"] == split) & (preds["model"] == name)
                      & (preds["config_name"] == sorted(cfgs[name])[0])]
 
-    table = per_category_table(rows_of(model), rows_of(BASELINE_A), clip=False)
+    table = per_category_table(rows_of(model), rows_of(BASELINE_A), clip=False, key=KEY)
     if groups:
         table["group"] = table["category_id"].map(groups).fillna("unknown")
     return table
@@ -366,7 +370,10 @@ def e5_category_errors(preds, split="val", model=FINAL, groups=None):
 
 # E7
 
-def e7_relative_target(split="val", targets=("raw", "relative")):
+E7_TARGETS = ("raw", "relative", "logratio")
+
+
+def e7_relative_target(split="val", targets=E7_TARGETS):
     """E7: absolute target vs relative-scale target (control: target)."""
     frames = {t: _experiment_run(split, target=t) for t in targets}
     return _table_from_frames(frames, targets[0])
@@ -738,5 +745,5 @@ def run_experiment(name, config=None):
     if key == "E5":
         return e5_category_errors(_preds_from(cfg), split, cfg.get("model", FINAL), groups)
     if key == "E7":
-        return e7_relative_target(split, tuple(cfg.get("targets", ("raw", "relative"))))
+        return e7_relative_target(split, tuple(cfg.get("targets", E7_TARGETS)))
     raise ValueError(f"Unknown experiment {name!r}; expected one of {EXPERIMENT_NAMES}")

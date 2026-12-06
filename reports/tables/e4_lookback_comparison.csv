@@ -1,4 +1,4 @@
-arm,n_available,n_samples,mae,rmse,wape,mae_baseline_A,improve_vs_A,improve_vs_B,median_cat_improve_vs_A,share_cats_beating_A,delta_mae_vs_reference,share_cats_better_than_reference
-L7,2989,2989,236.7636,2973.2498,0.4403,108.5785,-1.1806,-1.1806,-0.4847,0.0468,0.0000,0.0000
-L14,2989,2989,119.8535,1325.5551,0.2229,108.5785,-0.1038,0.1938,0.0525,0.6932,-116.9101,0.9672
-L28,2989,2989,197.4032,2188.3260,0.3671,108.5785,-0.8181,-0.1468,-0.2746,0.1311,-39.3603,0.9087
+arm,n_available,n_samples,mae,rmse,wape,mae_baseline_A,improve_vs_A,improve_vs_B,avg_rel_improve_vs_A,median_cat_improve_vs_A,share_cats_beating_A,delta_mae_vs_reference,share_cats_better_than_reference
+L7,2989,2989,106.7502,1286.7810,0.1985,108.5785,0.0168,0.0168,0.0186,0.0416,0.6183,0.0000,0.0000
+L14,2989,2989,102.6526,1256.8913,0.1909,108.5785,0.0546,0.3095,0.0290,0.0340,0.7002,-4.0977,0.5925
+L28,2989,2989,102.0809,1256.3540,0.1898,108.5785,0.0598,0.4070,0.0294,0.0328,0.6885,-4.6694,0.5902

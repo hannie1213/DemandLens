@@ -1,5 +1,6 @@
 import itertools
 import json
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,7 @@ from .registry import DEFAULT_PARAMS, get_model
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 EVAL_PARTITIONS = ("validation", "test")
 PRODUCT_HOME = "product_home"
+FIT_SCHEMES = ("once", "rolling")
 META_COLUMNS = [
     "sample_id",
     "category_id",
@@ -47,6 +49,9 @@ def _resolve(config):
     events = config.get("events", "none")
     if events not in EVENT_SETS:
         raise ValueError(f"Unknown events {events!r}; expected one of {tuple(EVENT_SETS)}")
+    fit_scheme = config.get("fit_scheme", "once")
+    if fit_scheme not in FIT_SCHEMES:
+        raise ValueError(f"Unknown fit_scheme {fit_scheme!r}; expected one of {FIT_SCHEMES}")
     return {
         "project": project,
         "root": Path(config.get("root", PROJECT_ROOT)),
@@ -60,6 +65,7 @@ def _resolve(config):
         "target": config.get("target", "raw"),
         "seed": int(config.get("seed", project.get("seed", 42))),
         "fit_scope": config.get("fit_scope", "train"),
+        "fit_scheme": fit_scheme,
         "events": events,
         "shrink": config.get("shrink"),
         "product_home_config": config.get("product_home_config"),
@@ -142,9 +148,10 @@ def load_product_home(cfg):
         start, end = parse_day(r["target_start_date"]), parse_day(r["target_end_date"])
         return any(day in outage for day in day_range(start.isoformat(), end.isoformat()))
 
+    target_outage = {i for i, r in enumerate(rows) if touches_outage(r)}
     for part in ("train", "validation"):
-        dropped = [i for i in parts[part] if touches_outage(rows[i])]
-        parts[part] = [i for i in parts[part] if i not in set(dropped)]
+        dropped = [i for i in parts[part] if i in target_outage]
+        parts[part] = [i for i in parts[part] if i not in target_outage]
         parts["excluded"] += dropped
     return {
         "rows": rows,
@@ -156,6 +163,7 @@ def load_product_home(cfg):
         "events": events,
         "train_categories": seen,
         "held_out_categories": held,
+        "target_outage": target_outage,
     }
 
 
@@ -175,26 +183,61 @@ def fit_indices(data, scope):
     return idx
 
 
+def rolling_fit_indices(data, cutoff):
+    cutoff = parse_day(cutoff).isoformat()
+    skip = data.get("target_outage", set())
+    idx = [i for i, r in enumerate(data["rows"]) if r["target_end_date"] < cutoff and i not in skip]
+    if data.get("train_categories") is not None:
+        allowed = set(data["train_categories"])
+        idx = [i for i in idx if data["rows"][i]["category_id"] in allowed]
+    return idx
+
+
 def frame(rows, cols):
     return pd.DataFrame([{c: float(r[c]) for c in cols} for r in rows], columns=cols)
 
 
-def fit_model(cfg, data):
-    idx = fit_indices(data, cfg["fit_scope"])
+def _fit(cfg, data, idx, scope):
     if not idx:
-        raise ValueError(
-            f"No training windows for lookback={cfg['lookback']} under fit_scope={cfg['fit_scope']}"
-        )
+        raise ValueError(f"No training windows for lookback={cfg['lookback']} under {scope}")
     rows = [data["rows"][i] for i in idx]
     model = get_model(cfg["model"], cfg["params"], data["feature_cols"], cfg["target"], cfg["seed"], shrink=cfg["shrink"])
     model.fit(frame(rows, data["feature_cols"]), np.asarray([float(r["y"]) for r in rows]))
     return model, rows
 
 
+def fit_model(cfg, data):
+    return _fit(cfg, data, fit_indices(data, cfg["fit_scope"]), f"fit_scope={cfg['fit_scope']}")
+
+
 def predict_rows(model, rows, cols):
     if not rows:
         return np.asarray([], dtype=float)
     return np.clip(model.predict(frame(rows, cols)), 0, None)
+
+
+def rolling_predictions(cfg, data, partitions=EVAL_PARTITIONS):
+    rows = data["rows"]
+    batches = []
+    if "validation" in partitions:
+        by_origin = defaultdict(list)
+        for i in data["parts"]["validation"]:
+            by_origin[rows[i]["input_end_date"]].append(i)
+        batches += sorted(by_origin.items())
+    if "test" in partitions and data["parts"]["test"]:
+        batches.append((data["split"]["test_origin_start"], list(data["parts"]["test"])))
+    pred, fits = {}, []
+    for cutoff, idx in batches:
+        model, fit_rows = _fit(cfg, data, rolling_fit_indices(data, cutoff), f"rolling cutoff {cutoff}")
+        pred.update(zip(idx, predict_rows(model, [rows[i] for i in idx], data["feature_cols"])))
+        fits.append({
+            "cutoff": cutoff,
+            "n_train": len(fit_rows),
+            "last_target_end": max(r["target_end_date"] for r in fit_rows),
+            "model": model,
+        })
+    order = [i for part in partitions for i in data["parts"][part]]
+    return np.asarray([pred[i] for i in order], dtype=float), fits
 
 
 def baseline_frame(cfg, data, partitions=EVAL_PARTITIONS):
@@ -226,9 +269,17 @@ def _run_tag(cfg):
 def train_and_predict(config):
     cfg = _resolve(config)
     data = config.get("data") or load_candidate(cfg)
-    model, fit_rows = fit_model(cfg, data)
     df = baseline_frame(cfg, data)
-    eval_rows = [data["rows"][i] for part in EVAL_PARTITIONS for i in data["parts"][part]]
+    if cfg["fit_scheme"] == "rolling":
+        y_pred, fits = rolling_predictions(cfg, data)
+        model, n_train = fits[-1]["model"], fits[-1]["n_train"]
+    else:
+        model, fit_rows = fit_model(cfg, data)
+        eval_rows = [data["rows"][i] for part in EVAL_PARTITIONS for i in data["parts"][part]]
+        y_pred = predict_rows(model, eval_rows, data["feature_cols"])
+        n_train = len(fit_rows)
+        fits = [{"cutoff": None, "n_train": n_train,
+                 "last_target_end": max(r["target_end_date"] for r in fit_rows), "model": model}]
     df.insert(2, "model", cfg["model"])
     df.insert(3, "params", yaml.safe_dump(cfg["params"] or DEFAULT_PARAMS.get(cfg["model"], {}), default_flow_style=True).strip())
     df.insert(4, "features", _run_tag(cfg).split("_")[0])
@@ -236,12 +287,12 @@ def train_and_predict(config):
     if cfg["source"] == PRODUCT_HOME:
         df.insert(6, "events", cfg["events"])
         df.insert(7, "shrink", cfg["shrink"] if cfg["shrink"] is not None else 1.0)
-    df["y_pred"] = predict_rows(model, eval_rows, data["feature_cols"])
+    df["y_pred"] = y_pred
     if cfg["output"]:
         out = Path(cfg["output"])
         out.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(out, index=False, float_format="%.4f")
-    return {"predictions": df, "model": model, "n_train": len(fit_rows), "data": data, "config": cfg}
+    return {"predictions": df, "model": model, "n_train": n_train, "fits": fits, "data": data, "config": cfg}
 
 
 def baselines_only(config):

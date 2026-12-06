@@ -1,3 +1,3 @@
-arm,n_available,n_samples,mae,rmse,wape,mae_baseline_A,improve_vs_A,improve_vs_B,median_cat_improve_vs_A,share_cats_beating_A,delta_mae_vs_reference,share_cats_better_than_reference
-without_category,1708,1708,572.1530,7116.9999,0.8561,322.9795,-0.7715,-0.7715,-0.6042,0.0234,0.0000,0.0000
-with_category,1708,1708,409.9860,4578.4725,0.6134,322.9795,-0.2694,-0.2694,-0.2539,0.2693,-162.1670,0.8454
+arm,n_available,n_samples,mae,rmse,wape,mae_baseline_A,improve_vs_A,improve_vs_B,avg_rel_improve_vs_A,median_cat_improve_vs_A,share_cats_beating_A,delta_mae_vs_reference,share_cats_better_than_reference
+without_category,1708,1708,306.8723,4055.5481,0.4591,322.9795,0.0499,-0.0249,0.0555,0.0620,0.8946,0.0000,0.0000
+with_category,1708,1708,287.4800,3919.1068,0.4301,322.9795,0.1099,0.0399,0.0810,0.0967,0.8899,-19.3923,0.8173

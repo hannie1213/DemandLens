@@ -2,8 +2,10 @@
 """run_experiments.py - M6: step 5 of 7.13, build the E1-E5/E7 result tables.
 
 E1 and E5 read the prediction files M5 already wrote. E2, E3, E4 and E7 train
-once per arm through M5's engine (see ablation.EXPERIMENT_BASE), so a full run
-takes a few minutes. E6 (tuning) belongs to M5; its table is never touched here.
+each arm through M5's engine (see ablation.EXPERIMENT_BASE), refitting before
+every validation origin as the model selection does (ablation.ARM_FIT_SCHEME), so
+a full run takes about five minutes on validation and twelve on test. E6 (tuning)
+belongs to M5; its table is never touched here.
 
 A full run also writes the error-analysis tables of 13.3 items 3 and 5
 (error_by_weekday.csv, error_by_size.csv, prediction_interval.csv); --only
@@ -60,7 +62,7 @@ ERROR_TABLES = {
     "origin_spread.csv": origin_spread,
     "prediction_interval.csv": prediction_interval,
 }
-METRIC_KEYS = ("mae", "rmse", "wape", "improve_vs_A", "share_cats_beating_A")
+METRIC_KEYS = ("mae", "rmse", "wape", "improve_vs_A", "avg_rel_improve_vs_A", "share_cats_beating_A")
 
 
 def _clean(value):
@@ -72,7 +74,8 @@ def _metrics_payload(split, tables, n_categories):
     out = {
         "split": split,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "note": "final evaluation, run once after the evaluation protocol was frozen",
+        "note": "test-split evaluation; the test weeks were scored more than once during development "
+                "(change log in docs/evaluation_protocol.md)",
         "n_categories": int(n_categories),
     }
 
@@ -100,6 +103,7 @@ def _metrics_payload(split, tables, n_categories):
             "arm": arm["arm"],
             "delta_mae": _clean(arm["mae"] - ref["mae"]),
             "improve_vs_A": _clean(arm["improve_vs_A"]),
+            "avg_rel_improve_vs_A": _clean(arm["avg_rel_improve_vs_A"]),
             "share_cats_better_than_reference": _clean(arm["share_cats_better_than_reference"]),
         }
     if "E4" in tables:

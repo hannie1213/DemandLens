@@ -45,6 +45,12 @@ def test_shrink_moves_fraction_of_the_way_from_last_week():
     full = get_model("linear", None, list(X.columns), "logratio", 0).fit(X, last7 * 1.2).predict(X)
     est = get_model("linear", None, list(X.columns), "logratio", 0, shrink=0.2)
     assert isinstance(est, ShrinkToLastWeekRegressor)
-    assert np.allclose(est.fit(X, last7 * 1.2).predict(X), last7 + 0.2 * (full - last7))
+    assert np.allclose(est.fit(X, last7 * 1.2).predict(X), last7 + 0.2 * (np.clip(full, 0, None) - last7))
     zero = get_model("linear", None, list(X.columns), "logratio", 0, shrink=0.0).fit(X, last7 * 1.2)
     assert np.allclose(zero.predict(X), last7)
+
+
+def test_shrink_clips_a_negative_inner_forecast_before_shrinking():
+    X, last7 = _frame()
+    est = ShrinkToLastWeekRegressor(DummyRegressor(strategy="constant", constant=-50.0), 0.4).fit(X, last7)
+    assert np.allclose(est.predict(X), 0.6 * last7)

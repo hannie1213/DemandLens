@@ -8,7 +8,7 @@
 - **Input window**: `[t - (L - 1), t]`, L = `task.lookback_days` (7 / 14 / 28).
 - **Target window**: `[t + 1, t + H]`, H = `task.horizon_days` (fixed 7).
 - **Target y**: the total `purchase` events of this category over the target window (one scalar): `y = Σ_{d=t+1}^{t+H} purchase_d`.
-- **Strict time isolation**: every event-statistic feature sums only over the input window "up to and including the prediction origin", and is always clipped to `[input_start_date, input_end_date]`; it never reads the target period or any future day. Calendar features use only the target week's "known calendar information" (weekday / month / cross-month / public holidays) and read no future event data.
+- **Strict time isolation**: every event-statistic feature sums only over the input window "up to and including the prediction origin", and is always clipped to `[input_start_date, input_end_date]`; it never reads the target period or any future day. Calendar features use only the target week's "known calendar information" (weekday / cross-month / public holidays) and read no future event data. The month of the target week is not a feature: with five months of data each month occurs once, so a numeric month only acts as a time index that a linear model extrapolates.
 - **Short-window safety**: when `L = 7` there is no complete "previous 7 days" (`[t-13, t-7]` is entirely before `input_start`), so all `*_prev7_total` are 0 (a true "no previous-7-day count"); the derived `*_trend` and `purchase_wow_ratio` take neutral values under the "denominator-zero fallback" below and **do not degrade into the raw total**.
 - **Denominator-zero fallback**: if the denominator of a ratio/trend feature is 0, fall back to a neutral value (avoids division-by-zero, `inf`, and scale-distorting raw values) —
   - trend features (`purchase_trend` / `views_trend` / `cart_trend`) → `0.0` (meaning "no change");
@@ -50,7 +50,6 @@
 | Feature | Meaning | Formula | Date range used |
 | --- | --- | --- | --- |
 | `cal_target_weekday` | Weekday of the target week's start | target_start.weekday() (0=Mon … 6=Sun) | target week `[t+1, t+H]` (calendar only, no event data) |
-| `cal_target_month` | Month of the target week's start | target_start.month (1–12) | target week (calendar only) |
 | `cal_target_cross_month` | Whether the target week crosses a month boundary | 1 if target_start.month ≠ target_end.month else 0 | target week (calendar only) |
 | `cal_target_holiday` | Whether the target week contains a public holiday | 1 if any day of the target week ∈ holidays else 0 | target week (public calendar only, no promo records) |
 

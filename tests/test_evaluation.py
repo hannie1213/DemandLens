@@ -30,12 +30,64 @@ from demandlens.evaluation.ablation import (
     run_experiment,
 )
 from demandlens.evaluation.metrics import (
+    avg_relative_mae,
+    bootstrap_improvement,
     category_beat_summary,
     improvement_from_mae,
     per_category_table,
     per_origin_errors,
     spread_summary,
 )
+
+
+def _grid(n_cat=12, n_origin=5, seed=0):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for c in range(n_cat):
+        scale = 10.0 ** (c % 4)
+        for o in range(n_origin):
+            y = scale * (5 + rng.integers(0, 5))
+            rows.append({"category_id": str(c), "input_end_date": f"2020-01-0{o + 1}", "y": y,
+                         "A": y + scale * rng.normal(0, 2), "good": y + scale * rng.normal(0, 1),
+                         "bad": y + scale * rng.normal(0, 3)})
+    return pd.DataFrame(rows)
+
+
+def test_avg_relative_mae_is_scale_free_and_geometric():
+    y, p, b, c = [10, 10, 1000, 1000], [11, 9, 1020, 980], [12, 8, 1010, 990], ["a", "a", "b", "b"]
+    assert avg_relative_mae(y, p, b, c) == pytest.approx(1.0), "0.5 and 2 average to 1 geometrically"
+    assert improvement_from_mae(np.mean(np.abs(np.subtract(p, y))), np.mean(np.abs(np.subtract(b, y)))) < 0
+    scaled = [v * 1000 if cid == "a" else v for v, cid in zip(y, c)]
+    scaled_p = [v * 1000 if cid == "a" else v for v, cid in zip(p, c)]
+    scaled_b = [v * 1000 if cid == "a" else v for v, cid in zip(b, c)]
+    assert avg_relative_mae(scaled, scaled_p, scaled_b, c) == pytest.approx(1.0)
+
+
+def test_avg_relative_mae_skips_categories_without_a_log_ratio():
+    y, p, b, c = [5, 5, 10, 10], [5, 5, 11, 9], [6, 4, 12, 8], ["exact", "exact", "x", "x"]
+    assert avg_relative_mae(y, p, b, c) == pytest.approx(0.5)
+
+
+def test_bootstrap_point_matches_direct_scores_and_is_bracketed():
+    g = _grid()
+    t = bootstrap_improvement(g, ["good", "bad"], "A", compare_to="good", n_boot=300, seed=1)
+    good = t[(t.forecast == "good")].set_index("metric")
+    pooled = 1 - np.abs(g.good - g.y).mean() / np.abs(g.A - g.y).mean()
+    rel = 1 - avg_relative_mae(g.y, g.good, g.A, g.category_id)
+    assert good.loc["pooled", "estimate"] == pytest.approx(pooled)
+    assert good.loc["avg_rel", "estimate"] == pytest.approx(rel)
+    assert (t.lo <= t.estimate).all() and (t.estimate <= t.hi).all()
+    assert (good["diff_estimate"] == 0).all() and (good["share_draws_higher"] == 0).all()
+    bad = t[t.forecast == "bad"].set_index("metric")
+    assert (bad["diff_estimate"] < 0).all() and (bad["share_draws_higher"] < 0.5).all()
+    again = bootstrap_improvement(g, ["good", "bad"], "A", compare_to="good", n_boot=300, seed=1)
+    pd.testing.assert_frame_equal(t, again)
+
+
+def test_bootstrap_requires_a_complete_grid():
+    g = _grid().iloc[1:]
+    with pytest.raises(ValueError, match="complete grid"):
+        bootstrap_improvement(g, ["good"], "A")
 
 
 def _category_csv(spec, origin="2020-01-26"):
@@ -194,6 +246,23 @@ def test_lookback_table_scores_only_shared_samples(monkeypatch):
     assert set(table["n_samples"]) == {1}, "every arm scored on the shared sample"
 
 
+def test_arms_use_the_rolling_fit_scheme_of_model_selection(monkeypatch):
+    import demandlens.models.train as train
+
+    seen = []
+
+    def fake(config):
+        seen.append(config)
+        return {"predictions": _engine_frame([("a", 10, 12, 11)], config["lookback"]).assign(split="validation")}
+    monkeypatch.setattr(train, "train_and_predict", fake)
+    ablation._experiment_run("val", use_behavior=False)
+
+    base = ablation.EXPERIMENT_BASE
+    assert seen[0]["fit_scheme"] == "rolling"
+    assert seen[0]["use_behavior"] is False
+    assert {k: seen[0][k] for k in base if k != "use_behavior"} == {k: v for k, v in base.items() if k != "use_behavior"}
+
+
 def test_engine_split_accepts_both_names_and_rejects_others():
     assert _engine_split("val") == "validation"
     assert _engine_split("validation") == "validation"
@@ -259,6 +328,19 @@ def test_e5_keeps_the_group_column_when_groups_are_given():
     table = e5_category_errors(preds, "val", groups={"1": "held_out"})
 
     assert table["group"].tolist() == ["held_out"]
+    assert table["improvement_vs_baseline"].iloc[0] == pytest.approx(2 / 3)
+
+
+def test_e5_matches_cells_when_model_and_baseline_lookbacks_differ():
+    common = {"category_id": "1", "input_end_date": "2020-01-26", "target_start_date": "2020-02-02",
+              "target_end_date": "2020-02-08", "split": "val", "y_true": 10.0}
+    preds = pd.DataFrame([
+        {**common, "sample_id": "1_2020-01-26_L14", "model": "final", "config_name": "final_L14", "y_pred": 11.0},
+        {**common, "sample_id": "1_2020-01-26_L7", "model": "baseline_A", "config_name": "baseline_A_L7", "y_pred": 13.0},
+    ])
+    table = e5_category_errors(preds, "val")
+
+    assert table["baseline_mae"].iloc[0] == pytest.approx(3.0)
     assert table["improvement_vs_baseline"].iloc[0] == pytest.approx(2 / 3)
 
 

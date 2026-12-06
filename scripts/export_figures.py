@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""export_figures.py - M6: step 6 of 7.13, draw the three report figures.
+"""export_figures.py - M6: step 6 of 7.13, draw the report figures.
 
+    weekly error      -> reports/figures/weekly_regime.png
     model comparison  -> reports/figures/e1_model_comparison.png
     category errors   -> reports/figures/e5_category_errors.png
     feature importance-> reports/figures/feature_importance.png
 
 It also writes the decision-tree rules of 13.3 item 4 (tree_rules.csv/.txt).
-Every number is read from a table on disk; nothing is rescored here. Two
-exceptions, both explained: feature_importance.csv is computed through
-ablation.permutation_importance when absent (about two minutes), and the tree
-rules need one fit through M5's engine (about twenty seconds).
+Every number is read from a table on disk; nothing is rescored here. Three
+exceptions, all explained: weekly_regime.csv is aggregated from the saved
+prediction files (no model is fitted), feature_importance.csv is computed
+through ablation.permutation_importance when absent (about two minutes), and
+the tree rules need one fit through M5's engine (about twenty seconds).
 
     python scripts/export_figures.py
     python scripts/export_figures.py --tables-dir reports/tables --out-dir reports/figures
@@ -18,6 +20,7 @@ rules need one fit through M5's engine (about twenty seconds).
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -44,6 +47,12 @@ DPI = 130
 E1_FILE = "e1_model_comparison.csv"
 E5_FILE = "e5_category_errors.csv"
 IMPORTANCE_FILE = "feature_importance.csv"
+WEEKLY_FILE = "weekly_regime.csv"
+WEEKLY_SERIES = (  # (column, E1 label, legend, colour), in bar order; colours validated for colour blindness
+    ("weekly_avg", "B_L28", "4-week average", "#f47230"),
+    ("unshrunk", "cat", "CatBoost, no shrinkage", "#00b894"),
+    ("final", "final", "Final model", "#257de0"),
+)
 
 
 def _read(path):
@@ -55,8 +64,70 @@ def _base_label(label):
     if label.startswith("B_L"):
         return f"weekly avg L{label[3:]}"
     if label == "final":
-        return "final (shrink w=0.4)"
+        card = json.loads((ROOT / "models" / "model_card.json").read_text(encoding="utf-8"))
+        return f"final (shrink w={card['shrink_weight']})"
     return label
+
+
+def weekly_regime_table(e1, tables_dir):
+    """Each forecast's error per week divided by that of baseline A, from the saved prediction files."""
+    configs = e1.drop_duplicates("label").set_index("label")["config_name"]
+    key = ["category_id", "target_start_date", "split"]
+
+    def load(label, column):
+        df = pd.read_csv(ROOT / "reports" / "predictions" / f"{configs[label]}.csv", dtype={"category_id": str})
+        return df[key + ["input_end_date", "y_true", "y_pred"]].rename(columns={"y_pred": column})
+
+    df = load("baseline_A", "A")
+    for column, label, _, _ in WEEKLY_SERIES:
+        df = df.merge(load(label, column)[key + [column]], on=key, validate="one_to_one")
+    split = json.loads((ROOT / "config" / "category_split_product_home.json").read_text(encoding="utf-8"))
+    seen = df["category_id"].isin(set(split["seen"]))
+
+    rows = []
+    for group, part in (("all", df), ("seen", df[seen]), ("held_out", df[~seen])):
+        for (split_name, origin, start), q in part.groupby(["split", "input_end_date", "target_start_date"]):
+            err_a = (q["y_true"] - q["A"]).abs().sum()
+            row = {"group": group, "split": split_name, "origin": origin, "target_start": start,
+                   "n_categories": len(q), "error_A_total": err_a}
+            for column, label, _, _ in WEEKLY_SERIES:
+                row[f"{column}_error_ratio"] = (q["y_true"] - q[column]).abs().sum() / err_a
+                row[f"{column}_config"] = configs[label]
+            rows.append(row)
+    table = pd.DataFrame(rows).sort_values(["group", "target_start"], kind="mergesort").reset_index(drop=True)
+    table.to_csv(tables_dir / WEEKLY_FILE, index=False, float_format="%.4f")
+    return table
+
+
+def fig_weekly_regime(table, out):
+    """Grouped bars: each forecast's weekly error relative to baseline A, seen categories, log scale."""
+    t = table[table["group"] == "seen"].sort_values("target_start").reset_index(drop=True)
+    x = np.arange(len(t)) + np.where(t["split"] == "test", 0.6, 0.0)
+    width, gap = 0.24, 0.02
+
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    for i, (column, _, name, color) in enumerate(WEEKLY_SERIES):
+        ax.bar(x + (i - 1) * (width + gap), np.log2(t[f"{column}_error_ratio"]), width,
+               color=color, label=name, zorder=2)
+    ax.axhline(0, color="#c2c2c2", linewidth=0.9, zorder=1)
+
+    ticks = np.arange(-2, 3)
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([f"{2.0 ** k:g}×" for k in ticks])
+    ax.set_ylim(np.log2(t[[f"{c}_error_ratio" for c, *_ in WEEKLY_SERIES]].to_numpy().min()) - 0.3, 3.0)
+    ax.yaxis.grid(True, color="#e7e7e7", linewidth=0.75, zorder=0)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{d.day} {d:%b}" for d in pd.to_datetime(t["target_start"])])
+    for side in ("top", "right", "left", "bottom"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(length=0)
+
+    ax.set_title("Weekly error relative to ‘same as last week’ (seen categories)", loc="left")
+    ax.set_xlabel("Forecast week (December–January: validation, February: test)")
+    ax.set_ylabel("Error relative to ‘same as last week’ (log scale)")
+    ax.legend(loc="upper left", ncol=3, frameon=False)
+    fig.savefig(out / "weekly_regime.png", dpi=DPI, bbox_inches="tight")
+    plt.close(fig)
 
 
 def fig_model_comparison(e1, out):
@@ -217,7 +288,10 @@ def main() -> int:
         raise SystemExit(f"missing table(s) {missing} in {tables_dir}; run scripts/run_experiments.py first")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    fig_model_comparison(_read(tables_dir / E1_FILE), out_dir)
+    e1 = _read(tables_dir / E1_FILE)
+    fig_weekly_regime(weekly_regime_table(e1, tables_dir), out_dir)
+    print(f"weekly_regime.png -> {out_dir}", flush=True)
+    fig_model_comparison(e1, out_dir)
     print(f"e1_model_comparison.png -> {out_dir}", flush=True)
     fig_category_errors(_read(tables_dir / E5_FILE), out_dir)
     print(f"e5_category_errors.png -> {out_dir}", flush=True)

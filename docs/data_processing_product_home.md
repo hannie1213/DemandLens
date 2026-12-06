@@ -178,29 +178,32 @@ Improvement in MAE over baseline A (positive = better), seen / held-out categori
 
 | Configuration | CV Dec-Jan | Test Feb |
 |---|---:|---:|
-| CatBoost, log-ratio target, lookback 14 (lowest CV MAE) | -2% / -3% | +21% / +20% |
-| Linear regression, relative target, lookback 7 | -19% / -27% | +11% / +20% |
+| AdaBoost, log-ratio target, lookback 28 (lowest CV MAE) | -5% / -7% | +22% / +22% |
+| Linear regression, log-ratio target, lookback 14 | -30% / -13% | +22% / +28% |
 | Baseline B, 28-day weekly average | -61% / -45% | +25% / +14% |
 
 Findings:
 
 - In the December-January CV period (Christmas peak, New Year outage), no model beats
-  "same as last week". The tuned CatBoost model is the configuration closest to it.
+  "same as last week": none of the 210 unshrunk configurations does. The tuned AdaBoost
+  and XGBoost models are the configurations closest to it (-5.1% and -5.2%).
 - In February, most models beat last week, but so does the plain 4-week average
   (+25%): the gain there comes mainly from smoothing a promotion-heavy month.
-- XGBoost, random forest and SVR are the best on the February test weeks
-  (+22% to +25% on seen categories) but worse than last week in CV. On the original
+- KNN, CatBoost and the 4-week average are the best on the February test weeks
+  (+25% to +37% on seen categories) but worse than last week in CV. On the original
   two-month data the linear log-ratio model with a 14-day lookback is the best
-  configuration (+26% / +26%). Rankings depend on the period and the lookback, so they
+  configuration (+24% / +25%). Rankings depend on the period and the lookback, so they
   cannot be selected without looking at test results.
-- Among unshrunk models, the rule (lowest CV MAE on seen categories) picks the CatBoost
-  model (depth 6, 500 iterations, learning rate 0.1, MAE loss), log-ratio target,
-  lookback 14. The final model is chosen after the shrinkage step below.
+- Among unshrunk models, the rule (lowest CV MAE on seen categories) picks AdaBoost
+  (200 trees of depth 4, learning rate 0.03), log-ratio target, lookback 28. The final
+  model is chosen after the shrinkage step below.
 
-**Week-by-week view.** Pooled scores hide large weekly swings. The final model below
-ranges from -55% to +71% against last week across the seven CV weeks, and from -89% to
-+23% across the four test weeks. Smartphones carry about half of the test error and a
-third of the CV error, so one category drives most of these swings.
+**Week-by-week view.** Pooled scores hide weekly swings. On seen categories the final
+model below ranges from -8% to +39% against last week across the seven CV weeks, and
+from -42% to +13% across the four test weeks (`reports/tables/stability_by_origin.csv`).
+Its worst test week, from 2 February, has the lowest volume of the four. Smartphones
+carry about half of the test error and a third of the CV error, so one category drives
+much of the pooled score.
 
 **Shrinking towards last week** (`scripts/experiments/product_home/run_shrink.py`,
 `shrink_cv.csv`, `shrink_test.csv`). Forecast = last week + w x (model - last week),
@@ -209,31 +212,61 @@ the pair was then scored once on the test:
 
 | | CV Dec-Jan | Test Feb | Categories beating last week (test) |
 |---|---:|---:|---:|
-| CatBoost, w = 1 | -2% / -3% | +21% / +20% | 80% / 73% |
-| Linear relative, w = 0.4 (chosen) | +20.5% / +6.6% | +6.7% / +18.0% | 76% / 78% |
-| Random forest, log-ratio, lookback 28, w = 0.1 | +1.0% / -0.7% | +3.5% / +3.2% | 93% / 89% |
+| Linear log-ratio, lookback 14, w = 1 | -30% / -13% | +22% / +28% | 83% / 80% |
+| Linear log-ratio, lookback 14, w = 0.2 (chosen) | +6.0% / +2.1% | +4.9% / +6.7% | 91% / 87% |
+| LightGBM, raw target, lookback 14, w = 0.1 | +3.0% / +1.1% | +4.0% / +1.5% | 82% / 83% |
 
-The shrunk linear model has the lowest CV MAE. Its CV gain comes mostly from the week
-after New Year (origin 4 January, +71%), and in the test week from 2 February it is 89%
-worse than last week because it forecast a 12% rise for smartphones that did not happen.
-The CV-optimal weight is 0.4 for CatBoost, 0.1 for LightGBM, 0.1 for random forest and 0
-(no model contribution) for AdaBoost, XGBoost, SVR, KNN and the decision tree. The shrunk
-random forest is the steadier alternative: its gain is small, but its worst week is 9.2%
-worse than last week, against 89% for the chosen pair (`reports/tables/stability_by_origin.csv`).
+The shrunk linear model has the lowest CV MAE. The CV-optimal weight is 0.5 for
+AdaBoost, 0.3 for the decision tree, 0.2 for CatBoost, 0.1 for LightGBM, SVR and KNN,
+and 0 (no model contribution) for XGBoost and random forest. Every CV gain is small:
+the next best family, LightGBM, gains 3.0%.
+
+**Uncertainty and the typical category** (`selection_bootstrap.csv`). A two-way bootstrap
+that resamples categories and weeks gives 90% intervals for every family's shrunk
+candidate. For the chosen pair the pooled gain is +6.0% (-1.4% to +21.0%) on seen and
++2.1% (-0.9% to +6.6%) on held-out categories in CV, and +4.9% (-0.4% to +12.5%) and
++6.7% (-0.7% to +14.1%) on test; all four intervals include zero. On the
+typical-category score, 1 - AvgRelMAE (the geometric mean over categories of each
+category's MAE divided by that of last week, so every category counts the same), it gains
++2.9% / +3.0% (seen / held out) in CV and +5.7% / +5.1% on test. Smartphones alone
+improve by 12.0% in CV and by 3.5% on test; without them the pooled gain on seen
+categories is +1.9% in CV and +6.5% on test.
+
+**Sensitivity: selection on the typical-category score.** With
+`modelling.selection_metric: avg_rel_imp_A_seen` instead of `mae_seen`, every family's
+configuration, the tuned families, the shrink weights and the final model follow the
+typical-category score. The selection then picks the same model, linear regression with a
+log-ratio target and lookback 14, with w = 0.4 instead of 0.2: +3.5% / +4.4% typical and
++3.5% / +1.3% pooled (seen / held out) in CV, +10.8% / +10.0% typical and +9.3% / +13.0%
+pooled on test, worst weeks -15.2% (CV) and -74.5% (test), and +11.6% / +9.6% typical on
+the two-month check. The larger weight gains more on test but loses more in the worst
+weeks. This score was tried after the test weeks had been scored, so it is kept as a
+sensitivity analysis and does not replace the rule above. The tables of that run are in
+`reports/tables/product_home/sensitivity_avg_rel/`; the ablations were not repeated for
+it.
+
+**Month feature removed.** An earlier version of the features included
+`cal_target_month`, the month of the target week as a number. With five months of data
+each month occurs once, so the linear model treated it as a time index and extrapolated
+it into the CV and test weeks. That feature produced most of the gain reported earlier:
+linear regression with a relative target, lookback 7 and w = 0.4 scored +20.5% (seen, CV)
+and +6.7% (seen, test) with it, and -15.8% and -4.6% without it. The feature was removed
+after the test weeks had been scored, following a review of the CV weeks one by one, and
+the whole selection was rerun.
 
 **Scope.** The requirements name KNN, decision tree and random forest as the models. Linear
 regression, SVR, AdaBoost, XGBoost, LightGBM and CatBoost were added as an extension.
-With shrinkage, the CV-optimal weight is 0 for KNN and the decision tree. Random forest
-with w = 0.1 is +1.0% better than last week on seen categories in CV and 0.7% worse on
-held-out ones, so none of the three required models clearly beats last week in the
-validation period.
+With shrinkage, the CV-optimal weight is 0 for random forest. KNN with w = 0.1 is +0.1%
+better than last week on seen categories in CV and 2.3% worse on held-out ones, and the
+decision tree with w = 0.3 is +1.7% better and 3.2% worse, so none of the three required
+models clearly beats last week in the validation period.
 
-**Final model.** The CV-chosen pair, `forecast = last week + 0.4 x (linear regression,
-relative target, lookback 7, input-window promotion features - last week)`, is refit
+**Final model.** The CV-chosen pair, `forecast = last week + 0.2 x (linear regression,
+log-ratio target, lookback 14, input-window promotion features - last week)`, is refit
 on all seen-category windows and saved as `models/final_model.joblib` with
 `models/model_card.json` (`ShrinkToLastWeekRegressor`; the website predictor loads it
-unchanged). Because it moves only 40% away from last week, it follows sharp swings
-slowly: for smartphones in 23-29 February it forecasts 163,976 against an actual 94,719
+unchanged). Because it moves only 20% away from last week, it follows sharp swings
+slowly: for smartphones in 23-29 February it forecasts 141,051 against an actual 94,719
 after a promotion week of 146,324. The website should therefore show it next to the two
 baselines the predictor already returns.
 
@@ -241,25 +274,25 @@ Note that the idea
 of shrinking was motivated by an earlier experiment and by inspecting test weeks, so
 the test score is not entirely untouched by the decision to try it.
 
-**Known limitations, left unchanged.** At lookback 7, nine of the 20 input columns are
-constant in every window, and `purchase_last14_total` and `purchase_last7_avg` are exact
-functions of `purchase_last7_total` (M6 audit in `docs/evaluation_protocol.md`). The
-linear regression is not penalised, so its coefficients are not unique and should not
-be read as effect sizes. Its forecasts are unique: every window, including the test
-weeks, satisfies the same constraints as the training windows (checked numerically), so
-every least-squares solution gives the same forecast. The log-ratio target maps
-forecasts back with `expm1`, which multiplies last week's purchases by an unbounded
-factor; the final model uses the relative target and is not affected. The `all` event
-set, which counts detected promotion days inside the forecast week itself, is no longer
-used in tuning or model selection, so no compared configuration uses it.
+**Known limitations, left unchanged.** At lookback 14, `cal_target_holiday` is constant
+in every window and `purchase_trend` equals `purchase_wow_ratio` - 1 (*Known limitations*
+in `docs/evaluation_protocol.md`). The linear regression is not penalised, so its
+coefficients are not unique and should not be read as effect sizes. Its forecasts are
+unique: every window, including the test weeks, satisfies the same constraints as the
+training windows, so every least-squares solution gives the same forecast. The log-ratio
+target maps forecasts back with `expm1`, which multiplies last week's purchases by an
+unbounded factor; the final model applies only 20% of that move (w = 0.2), which scales
+the factor down but does not bound it. The `all` event set, which counts detected promotion days
+inside the forecast week itself, is no longer used in tuning or model selection, so no
+compared configuration uses it.
 
 **Robustness check on unmodified data.** `run_models.py --profile two_month` repeats
 stage 1 and the test on the original `daily_all_categories.csv` (468 eligible
 categories, lookbacks 7 and 14, test origins 16 and 23 November, so the test weeks are
 17-30 November; `reports/tables/product_home/two_month_check/`). It also scores the
-final model (row `final`): -9.9% on seen and -4.0% on held-out categories, better than
-last week on 40% / 42% of categories, +9% and -19% in the two test weeks. The best
-two-month configuration is the linear log-ratio model with a 14-day lookback
-(+26% / +26%). As on the five-month data, last week is hard to beat on average and the
-ranking of the models depends on the period. The final model does not carry over to
-the two-month data, so its five-month gain should not be read as a general result.
+final model (row `final`): +5.4% on seen and +5.8% on held-out categories, better than
+last week on 91% / 88% of categories, -12% and +15% in the two test weeks. The best
+two-month configuration is the linear log-ratio model with a 14-day lookback, unshrunk
+(+24% / +25%). As on the five-month data, last week is hard to beat on average and the
+ranking of the models depends on the period. On this data no model beats last week by a
+large and steady margin; the final model gives a small improvement that varies by week.

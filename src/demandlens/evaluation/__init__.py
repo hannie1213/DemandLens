@@ -27,6 +27,8 @@ from demandlens.evaluation.ablation import (
     tree_rules,
 )
 from demandlens.evaluation.metrics import (
+    avg_relative_mae,
+    bootstrap_improvement,
     category_beat_summary,
     improvement_from_mae,
     improvement_vs_baseline,
@@ -44,6 +46,8 @@ __all__ = [
     "EXPERIMENT_NAMES",
     "EXPLAIN_MODELS",
     "TABLE_COLS",
+    "avg_relative_mae",
+    "bootstrap_improvement",
     "category_beat_summary",
     "e1_model_comparison",
     "e2_behavior_ablation",

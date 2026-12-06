@@ -48,7 +48,6 @@ BEHAVIOR_FEATURES = [
 # Calendar features describing the target week (deterministic, known ahead).
 CALENDAR_FEATURES = [
     "cal_target_weekday",
-    "cal_target_month",
     "cal_target_cross_month",
     "cal_target_holiday",
 ]
@@ -198,7 +197,6 @@ def build_features(windows, config, use_behavior=True, use_category=True):
         # known ahead of the forecast origin (no event data is read).
         feats.update({
             "cal_target_weekday": target_start.weekday(),
-            "cal_target_month": target_start.month,
             "cal_target_cross_month": 1 if target_start.month != target_end.month else 0,
             "cal_target_holiday": int(any(
                 d in holidays

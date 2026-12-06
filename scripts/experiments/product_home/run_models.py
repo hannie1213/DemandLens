@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 
 from demandlens.data.quality import read_daily
+from demandlens.evaluation.metrics import avg_relative_mae
 from demandlens.features.build_features import build_features, feature_columns
 from demandlens.features.events import EVENT_FEATURES, EVENT_SETS, add_event_features, detect_site_events, impute_outage_purchases
 from demandlens.features.windows import make_windows
@@ -38,6 +39,8 @@ CV_ORIGINS = [d.strftime("%Y-%m-%d") for d in pd.date_range(MCFG["cv_origins_sta
 N_JOBS = int(MCFG["n_jobs"])
 EV_SETS = EVENT_SETS
 KEY = ["lookback", "model", "target", "events", "params"]
+SELECT = MCFG.get("selection_metric", "mae_seen")
+SEPARATE = {str(k): str(v) for k, v in (MCFG.get("report_separately") or {}).items()}
 
 if PROFILE == "two_month" and not SPLIT_PATH.exists():
     from demandlens.data.product_home import eligible_categories, make_category_split
@@ -162,7 +165,19 @@ def score(r):
         out[f"wape_{nm}"] = (q.y - q.y_pred).abs().sum() / q.y.sum()
         out[f"med_cat_imp_A_{nm}"] = (1 - per.e / per.a.replace(0, np.nan)).median()
         out[f"share_beat_A_{nm}"] = (per.e < per.a).mean()
+        out[f"avg_rel_imp_A_{nm}"] = 1 - avg_relative_mae(q.y, q.y_pred, q.A, q.category_id)
+        for label, cid in SEPARATE.items():
+            rest = q[q.category_id != cid]
+            out[f"imp_A_{nm}_ex_{label}"] = 1 - (rest.y - rest.y_pred).abs().mean() / (rest.y - rest.A).abs().mean()
+    for label, cid in SEPARATE.items():
+        q = r[r.category_id == cid]
+        out[f"imp_A_{label}"] = (1 - (q.y - q.y_pred).abs().mean() / (q.y - q.A).abs().mean()) if len(q) else np.nan
     return out
+
+
+def best_first(df, metric=None):
+    metric = metric or SELECT
+    return df.sort_values(metric, ascending=metric.startswith(("mae_", "wape_")), kind="mergesort")
 
 
 def summarize(df):
@@ -170,7 +185,7 @@ def summarize(df):
 
 
 def two_month_test(S, t0):
-    best = S[~S.model.str.startswith("baseline")].sort_values("mae_seen").drop_duplicates("model")
+    best = best_first(S[~S.model.str.startswith("baseline")]).drop_duplicates("model")
     jobs = [(int(r.lookback), r.model, r.target, r.events, json.loads(r.params)) for _, r in best.iterrows()]
     card_path = ROOT / CFG["modelling"]["model_path"]
     card_path = card_path.with_name("model_card.json")
@@ -201,7 +216,7 @@ def two_month_test(S, t0):
                 for r in TS.itertuples()
             ]
     TS.to_csv(OUT / "test_summary.csv", index=False, float_format="%.4f")
-    print(TS.sort_values("mae_seen").round(3).to_string(index=False), flush=True)
+    print(best_first(TS).round(3).to_string(index=False), flush=True)
     print("done", round(time.time() - t0), "s", flush=True)
 
 
@@ -231,13 +246,14 @@ def main():
     S = summarize(cv)
     S.to_csv(OUT / "cv_summary.csv", index=False, float_format="%.4f")
     print("stage 1 done", round(time.time() - t0), "s", flush=True)
-    print(S.sort_values("mae_seen").head(20).round(3).to_string(index=False), flush=True)
+    print("selection metric:", SELECT, flush=True)
+    print(best_first(S).head(20).round(3).to_string(index=False), flush=True)
 
     if PROFILE == "two_month":
         two_month_test(S, t0)
         return
 
-    order = S[~S.model.str.startswith("baseline")].sort_values("mae_seen").drop_duplicates("model")
+    order = best_first(S[~S.model.str.startswith("baseline")]).drop_duplicates("model")
     tune_models = ["xgb", "lgbm", "cat"]
     tune_models += [mo for mo in order.model if mo not in tune_models and TUNING_GRIDS[mo]][:3]
     T = []
@@ -257,7 +273,7 @@ def main():
     T.to_csv(ROOT / "reports" / "tables" / "e6_tuning_results.csv", index=False, float_format="%.4f")
     allc = pd.concat([S[~S.model.str.startswith("baseline")], T], ignore_index=True).drop_duplicates(KEY)
     allc.to_csv(OUT / "cv_all_configs.csv", index=False, float_format="%.4f")
-    best_per_model = allc.sort_values("mae_seen").drop_duplicates("model")
+    best_per_model = best_first(allc).drop_duplicates("model")
 
     rs = Parallel(n_jobs=N_JOBS)(
         delayed(run_test)(int(r.lookback), r.model, r.target, r.events, json.loads(r.params))
@@ -267,7 +283,7 @@ def main():
     tst.to_csv(PRED / "test_predictions.csv.gz", index=False)
     TS = summarize(tst)
     TS.to_csv(OUT / "test_summary.csv", index=False, float_format="%.4f")
-    print(TS.sort_values("mae_seen").round(3).to_string(index=False), flush=True)
+    print(best_first(TS).round(3).to_string(index=False), flush=True)
     print("done", round(time.time() - t0), "s", flush=True)
 
 

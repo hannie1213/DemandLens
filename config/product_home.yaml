@@ -56,6 +56,9 @@ modelling:
   cv_origins_start: '2019-11-30'
   cv_origins_end: '2020-01-18'
   test_origins: ['2020-02-01', '2020-02-08', '2020-02-15', '2020-02-22']
+  selection_metric: mae_seen
+  report_separately:
+    smartphones: '2053013555631882655'
   n_jobs: 8
   model_path: models/final_model.joblib
 

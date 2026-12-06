@@ -118,7 +118,8 @@ class ShrinkToLastWeekRegressor(_Scaled):
 
     def predict(self, X):
         base = self._scale(X)
-        return base + self.weight * (self.regressor_.predict(X) - base)
+        inner = np.clip(self.regressor_.predict(X), 0, None)
+        return base + self.weight * (inner - base)
 
 
 class RelativeTargetRegressor(RegressorMixin, BaseEstimator):

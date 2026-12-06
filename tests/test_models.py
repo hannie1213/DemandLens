@@ -266,6 +266,41 @@ def test_product_home_engine_trains_on_seen_categories_only():
     assert (pred["y_pred"] >= 0).all() and "held_out" in pred.columns
 
 
+def test_rolling_scheme_refits_before_every_origin():
+    base = {"source": "product_home", "candidate": "10", "lookback": 7, "model": "linear",
+            "target": "relative", "events": "input", "shrink": 0.4}
+    once = train_and_predict(base)
+    data = once["data"]
+    roll = train_and_predict({**base, "fit_scheme": "rolling", "data": data})
+    rows, parts = data["rows"], data["parts"]
+    val_origins = sorted({rows[i]["input_end_date"] for i in parts["validation"]})
+    test_start = data["split"]["test_origin_start"]
+
+    fits = roll["fits"]
+    assert [f["cutoff"] for f in fits] == val_origins + [test_start]
+    assert all(f["last_target_end"] < f["cutoff"] for f in fits), "no fit sees a target on or after its origin"
+    assert [f["n_train"] for f in fits] == sorted(f["n_train"] for f in fits)
+    assert roll["n_train"] == fits[-1]["n_train"]
+    for f in fits:
+        from demandlens.models.train import rolling_fit_indices
+        idx = rolling_fit_indices(data, f["cutoff"])
+        assert {rows[i]["category_id"] for i in idx} <= set(data["train_categories"])
+        assert not set(idx) & data["target_outage"]
+
+    p_once, p_roll = once["predictions"], roll["predictions"]
+    first = p_once["input_end_date"] == val_origins[0]
+    assert np.allclose(p_once.loc[first, "y_pred"], p_roll.loc[first, "y_pred"])
+    later = (p_once["split"] == "validation") & ~first
+    assert not np.allclose(p_once.loc[later, "y_pred"], p_roll.loc[later, "y_pred"])
+    assert p_roll[["split", "category_id", "input_end_date", "y"]].equals(
+        p_once[["split", "category_id", "input_end_date", "y"]])
+
+
+def test_unknown_fit_scheme_rejected():
+    with pytest.raises(ValueError, match="fit_scheme"):
+        train_and_predict({"source": "product_home", "candidate": "10", "model": "linear", "fit_scheme": "weekly"})
+
+
 def test_product_home_rejects_unknown_candidate():
     with pytest.raises(ValueError, match="candidate"):
         train_and_predict({"source": "product_home", "candidate": "5", "lookback": 7, "model": "tree"})

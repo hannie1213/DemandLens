@@ -76,15 +76,83 @@ def category_beat_summary(y_true, y_pred, y_base, category_ids, clip: bool = Tru
     return {"median_cat_improve_vs_A": float(imp.median()), "share_cats_beating_A": float((d["e"] < d["a"]).mean())}
 
 
-def per_category_table(df, baseline_df=None, clip=True):
+def _log_mean_ratio(e, a, weights=None):
+    e, a = np.asarray(e, dtype=float), np.asarray(a, dtype=float)
+    w = np.ones_like(e) if weights is None else np.asarray(weights, dtype=float)
+    ok = (e > 0) & (a > 0)
+    w = np.where(ok, w, 0.0)
+    total = w.sum(axis=0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        logs = np.where(ok, np.log(np.where(ok, e, 1.0) / np.where(ok, a, 1.0)), 0.0)
+        return np.where(total > 0, (w * logs).sum(axis=0) / total, np.nan)
+
+
+def avg_relative_mae(y_true, y_pred, y_base, category_ids):
+    yt, yp = _arrays(y_true, y_pred)
+    _, yb = _arrays(y_true, y_base)
+    d = (pd.DataFrame({"c": np.asarray(category_ids), "e": np.abs(yt - yp), "a": np.abs(yt - yb)})
+         .groupby("c")[["e", "a"]].mean())
+    return float(np.exp(_log_mean_ratio(d["e"].to_numpy(), d["a"].to_numpy())))
+
+
+def _cell_matrix(frame, value, cat_col, origin_col):
+    m = frame.pivot(index=cat_col, columns=origin_col, values=value)
+    if m.isna().any().any():
+        raise ValueError("bootstrap needs every category on every origin (a complete grid)")
+    return m.sort_index(axis=0).sort_index(axis=1)
+
+
+def bootstrap_improvement(frame, forecasts, reference, compare_to=None, n_boot=2000, level=0.9,
+                          seed=42, y_col="y", cat_col="category_id", origin_col="input_end_date"):
+    names = list(forecasts)
+    y = _cell_matrix(frame, y_col, cat_col, origin_col).to_numpy(dtype=float)
+    err = {n: np.abs(_cell_matrix(frame, n, cat_col, origin_col).to_numpy(dtype=float) - y)
+           for n in names + [reference]}
+    n_cat, n_origin = y.shape
+    rng = np.random.default_rng(seed)
+    wc = np.stack([np.bincount(rng.integers(0, n_cat, n_cat), minlength=n_cat) for _ in range(n_boot)]).astype(float)
+    wo = np.stack([np.bincount(rng.integers(0, n_origin, n_origin), minlength=n_origin) for _ in range(n_boot)]).astype(float)
+    ones_c, ones_o = np.ones((1, n_cat)), np.ones((1, n_origin))
+
+    def scores(e, a, c_w, o_w):
+        pooled = 1 - ((c_w @ e) * o_w).sum(axis=1) / ((c_w @ a) * o_w).sum(axis=1)
+        e_cat, a_cat = e @ o_w.T, a @ o_w.T
+        avg_rel = 1 - np.exp(_log_mean_ratio(e_cat, a_cat, c_w.T))
+        return {"pooled": pooled, "avg_rel": avg_rel}
+
+    point = {n: scores(err[n], err[reference], ones_c, ones_o) for n in names}
+    draws = {n: scores(err[n], err[reference], wc, wo) for n in names}
+    lo_q, hi_q = (1 - level) / 2, 1 - (1 - level) / 2
+    rows = []
+    for n in names:
+        for metric in ("pooled", "avg_rel"):
+            d = draws[n][metric]
+            row = {"forecast": n, "metric": metric, "estimate": float(point[n][metric][0]),
+                   "lo": float(np.nanquantile(d, lo_q)), "hi": float(np.nanquantile(d, hi_q)),
+                   "level": level, "n_boot": n_boot, "n_categories": n_cat, "n_origins": n_origin}
+            if compare_to is not None:
+                diff = d - draws[compare_to][metric]
+                row.update({
+                    "diff_vs": compare_to,
+                    "diff_estimate": float(point[n][metric][0] - point[compare_to][metric][0]),
+                    "diff_lo": float(np.nanquantile(diff, lo_q)),
+                    "diff_hi": float(np.nanquantile(diff, hi_q)),
+                    "share_draws_higher": float(np.mean(diff > 0)),
+                })
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def per_category_table(df, baseline_df=None, clip=True, key="sample_id"):
     """Per-category error table (E5). df needs sample_id, category_id, y_true, y_pred.
     baseline_df (same sample_ids) adds baseline MAE and improvement."""
-    work = df[["sample_id", "category_id", "y_true", "y_pred"]].copy()
+    keys = [key] if isinstance(key, str) else list(key)
+    work = df[list(dict.fromkeys(keys + ["category_id", "y_true", "y_pred"]))].copy()
     if baseline_df is not None:
-        base = baseline_df[["sample_id", "y_pred"]].rename(columns={"y_pred": "y_base"})
-        work = work.merge(base, on="sample_id", how="left", validate="one_to_one")
+        base = baseline_df[keys + ["y_pred"]].rename(columns={"y_pred": "y_base"})
+        work = work.merge(base, on=keys, how="left", validate="one_to_one")
         if work["y_base"].isna().any():
-            raise ValueError("sample_id mismatch between model and baseline predictions")
+            raise ValueError(f"{'/'.join(keys)} mismatch between model and baseline predictions")
 
     rows = []
     for cid, g in work.groupby("category_id"):

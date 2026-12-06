@@ -220,3 +220,250 @@ The random forest at w = 0.1 gains +0.8% on validation and +3.5% on test, beats 
 | raw target (E7) | 536.49 | 742.08 |
 
 The base arm is fitted once on targets before 30 November and loses to baseline A, while the same configuration refit at every origin (E1) beats it. The previous base (linear, log-ratio, no shrinkage) scored 122.41 only with the centred labels; with causal labels the same arm scores 718.93 on validation. Ablation deltas are therefore compared within the single-fit harness only.
+
+## Ablations refit like the model selection, 6 December 2026
+
+The single-fit harness above described a model that was never selected, so the ablation arms now use the fitting scheme of the model selection.
+
+### What changed
+
+| File | Change | Why |
+|---|---|---|
+| `src/demandlens/models/train.py` | `fit_scheme` (`once` default, `rolling`); `rolling_fit_indices`, `rolling_predictions`; `load_product_home` records every window whose target touches an outage day (`target_outage`) | `rolling` reproduces `run_models.run_cv` / `run_test`: a fit before each validation origin on targets ending before it, one fit before 1 February for the test weeks; the fit pool includes windows off the weekly grid, so outage windows must be known for all of them |
+| `src/demandlens/evaluation/ablation.py` | `_experiment_run` passes `fit_scheme="rolling"` (`ARM_FIT_SCHEME`) | E2, E3, E4 and E7 now describe the final model; `tree_rules` and `permutation_importance` keep the single fit |
+| `src/demandlens/models/registry.py` | `ShrinkToLastWeekRegressor` clips the inner forecast at zero before shrinking | the order `run_shrink.py` used when the weight was chosen; it was the only difference between the engine and the saved predictions |
+| `tests/` | rolling-scheme, ablation-scheme and clip-order tests | 143 tests |
+
+### Checks before the run
+
+- The rolling engine reproduces `reports/predictions/final_linear_relative_L7_input_w0.4.csv` on all 4,697 rows (largest difference 0.005, the rounding of the file): validation 88.3075, test 298.7283. Before the clip-order change validation was 88.3291, because the inner model forecasts below zero on 83 windows of origin 2020-01-04.
+- The single fit still scores 236.76 on validation, as above.
+- The deployed model gives no negative inner forecast on any of the 59,353 windows of the five-month table, so the clip-order change leaves every forecast of `models/final_model.joblib` unchanged.
+- The first validation origin has the same training windows under both schemes and gives identical forecasts (asserted in `tests/test_models.py`).
+
+### Commands
+
+```
+python scripts/run_experiments.py --only E2,E3,E4,E7
+python scripts/run_experiments.py --split test --overwrite     (the previous test tables and metrics.json kept aside first)
+python reports/experiment_logs/m6/append_e1_entries.py
+python -m pytest tests -q                                      143 passed
+```
+
+The test split was scored a second time because the ablation fit scheme changed. E1, E5, `error_by_weekday.csv`, `error_by_size.csv`, `origin_spread.csv` and `prediction_interval.csv` came out byte-for-byte identical, since they only score the saved prediction files; the model choice is not affected. The four ablation tables in `reports/tables/` and `reports/tables/test/` and the `ablation` block of `models/metrics.json` are new.
+
+### Ablations, rolling refit
+
+| Arm | Validation MAE | Test MAE |
+|---|---:|---:|
+| base (final configuration) | 88.31 | 298.73 |
+| purchase only (E2) | 104.43 | 335.13 |
+| with category identity (E3) | 113.99 | 228.65 |
+| lookback 14 / 28 (E4) | 103.20 / 100.89 | 279.72 / 268.94 |
+| raw target (E7) | 406.51 | 597.30 |
+
+The relative target and the behavioural features help in both periods. Category identity and the longer lookbacks lose on the pooled validation MAE, on which the base arm was chosen, and win on test; on validation 54–55% of categories already do better with them. The reading is in `docs/evaluation_protocol.md` (second update of 6 December).
+
+## Selection on the typical-category score, 6 December 2026
+
+Superseded by the next section: the selection is back on the pooled MAE, and this configuration is kept as a sensitivity analysis.
+
+The pooled MAE let smartphones (about half the error) choose the model. The selection now uses 1 − AvgRelMAE on seen categories, and the final model changed.
+
+### What changed
+
+| File | Change | Why |
+|---|---|---|
+| `src/demandlens/evaluation/metrics.py` | `avg_relative_mae` (geometric mean of per-category MAE ratios) and `bootstrap_improvement` (two-way bootstrap over categories and origins, paired differences); `per_category_table` takes a `key` | the selection score and its uncertainty; E5 needs a cell key |
+| `config/product_home.yaml` | `modelling.selection_metric: avg_rel_imp_A_seen`, `modelling.report_separately: {smartphones: ...}` | the score is configuration, not code |
+| `scripts/experiments/product_home/run_models.py` | `score` adds `avg_rel_imp_A_*`, `imp_A_*_ex_smartphones`, `imp_A_smartphones`; `best_first` orders every candidate by `SELECT` | per-family configurations, tuned families and the two-month check follow the score |
+| `scripts/experiments/product_home/run_shrink.py` | shrink weight and final model chosen by `best_first`; `selection_bootstrap.csv`; stale prediction files removed; card records the rule | one rule from stage 1 to the final model |
+| `src/demandlens/evaluation/ablation.py` | `EXPERIMENT_BASE` = linear, log-ratio, lookback 14, shrink 0.4; E7 arms raw / relative / log-ratio; `avg_rel_improve_vs_A` in E1 and the arm tables; E5 matched on (category, target week) | the base arm is the new final model; the sample id carries the lookback, so E5 failed for a lookback-14 model |
+| `scripts/run_experiments.py`, `append_e1_entries.py` | `avg_rel_improve_vs_A` in `metrics.json` | |
+| `reports/experiment_logs/m6/stability_by_origin.py` | the random-forest reference takes its CV-chosen weight from `shrink_cv.csv` | it was hard-coded to w = 0.1 |
+| `scripts/export_figures.py` | the final model's label reads the weight from the model card | |
+| `tests/` | AvgRelMAE, bootstrap and E5 cell-matching tests | 148 tests |
+
+### Commands
+
+```
+python scripts/train_all.py                                     run_models.py (2,445 s) then run_shrink.py
+python scripts/run_experiments.py
+python scripts/export_figures.py                                (feature_importance.csv deleted first)
+python reports/experiment_logs/m6/stability_by_origin.py
+python scripts/run_experiments.py --split test --overwrite
+python reports/experiment_logs/m6/append_e1_entries.py
+python reports/experiment_logs/m6/test_interval_coverage.py
+python scripts/experiments/product_home/run_models.py --profile two_month
+python -m pytest tests -q                                       148 passed
+```
+
+The first pass of `run_experiments.py` stopped at E5 (`sample_id mismatch`); after the fix the chain ran through. Notebooks 05, 06 and 07 were re-executed. The earlier outputs were kept aside before the run and compared.
+
+### Selection
+
+Every family's selected configuration now uses the log-ratio target (five families used another target under the pooled MAE). Tuned families: XGBoost, LightGBM, CatBoost, SVR, AdaBoost, random forest. Chosen: linear regression, log-ratio target, lookback 14, w = 0.4; `models/final_model.joblib` and `models/model_card.json` replaced (34,983 fit windows). The rolling engine reproduces the new final prediction file row by row (validation 91.41, test 265.76, largest difference 0.005). Removed prediction files of earlier candidates: `ada_relative_L7_input`, `final_linear_relative_L7_input_w0.4`, `knn_delta_L14_input`, `lgbm_raw_L14_input`, `linear_relative_L7_input`, `tree_relative_L28_input`; new: `ada_logratio_L28_input`, `final_linear_logratio_L14_input_w0.4`, `knn_logratio_L14_input`, `lgbm_logratio_L14_input`, `linear_logratio_L14_input`, `tree_logratio_L28_input`.
+
+### Headline
+
+| | Validation | Test | Two-month check |
+|---|---:|---:|---:|
+| Final MAE (baseline A) | 91.41 (108.58) | 265.76 (322.98) | |
+| Typical category, seen / held out | +9.9% / +8.8% | +14.2% / +13.5% | +11.8% / +9.9% |
+| 90% interval, seen | +3.8% to +21.1% | −1.7% to +32.8% | |
+| Pooled, seen / held out | +16.8% / +9.6% | +17.6% / +19.4% | +11.1% / +11.6% |
+| Categories beating A, seen / held out | 75.3% / 71.1% | 91.0% / 91.4% | 90.2% / 88.6% |
+| Worst week | −44.2% (2020-01-18) | −18.7% (2020-02-01) | |
+
+The previous selection (relative target, lookback 7) scored +20.5% / +6.6% pooled on validation, +6.7% / +18.0% on test, −88.9% in its worst week and −9.9% on the two-month check.
+
+### Ablations under the new base
+
+| Arm | Validation MAE | Test MAE |
+|---|---:|---:|
+| base (final configuration) | 91.41 | 265.76 |
+| purchase only (E2) | 108.55 | 290.26 |
+| with category identity (E3) | 101.66 | 240.67 |
+| lookback 7 / 28 (E4) | 111.50 / 94.63 | 277.65 / 262.42 |
+| raw / relative target (E7) | 505.62 / 103.20 | 585.73 / 279.72 |
+
+## Selection back on the pooled MAE, 6 December 2026
+
+The typical-category score was introduced after the test weeks had been scored and changed the final model, so the selection rule fixed before the test is restored. The configuration of the previous section is kept as a sensitivity analysis.
+
+### What changed
+
+| File | Change | Why |
+|---|---|---|
+| `config/product_home.yaml` | `modelling.selection_metric: mae_seen` | the pooled MAE on seen categories, the rule used before the test |
+| `src/demandlens/evaluation/ablation.py` | `EXPERIMENT_BASE` back to linear, relative target, lookback 7, shrink 0.4; E7 arms ordered raw, log-ratio, relative | the base arm is the final model again; the last E7 arm is the final configuration's target, which `metrics.json` reports |
+| `reports/tables/product_home/sensitivity_avg_rel/` | tables, model card and test metrics of the typical-category selection, copied before the rerun | sensitivity analysis |
+| code and tests | comments and docstrings added on 6 December removed | project rule |
+
+Kept: the rolling fit of the ablation arms, the clip-before-shrink order, the typical-category and smartphone columns, `selection_bootstrap.csv`, the E5 cell matching and the two-month check.
+
+### Commands
+
+```
+python scripts/train_all.py                                     run_models.py (687 s stage 1, 968 s in all) then run_shrink.py
+python scripts/run_experiments.py
+python scripts/export_figures.py                                (feature_importance.csv deleted first)
+python reports/experiment_logs/m6/stability_by_origin.py
+python scripts/run_experiments.py --split test --overwrite
+python reports/experiment_logs/m6/append_e1_entries.py
+python reports/experiment_logs/m6/test_interval_coverage.py
+python scripts/experiments/product_home/run_models.py --profile two_month
+python scripts/run_experiments.py --only E7                     after reordering the E7 arms
+python scripts/run_experiments.py --split test --overwrite      again, for the same reason
+python reports/experiment_logs/m6/append_e1_entries.py
+python reports/experiment_logs/m6/test_interval_coverage.py
+python -m pytest tests -q                                       148 passed
+```
+
+Notebooks 05, 06 and 07 were re-executed.
+
+### Checks
+
+- Every MAE in `cv_summary.csv`, `cv_all_configs.csv`, `e6_tuning_results.csv`, `test_summary.csv`, `shrink_cv.csv`, `shrink_test.csv` and the two-month tables equals the run of the section "Re-run after removing the `all` event set"; only the new columns were added. `models/final_model.joblib` is byte-for-byte that file and the prediction files in `reports/predictions/` are identical to it.
+- E1, E5, `error_by_*.csv`, `origin_spread.csv`, `prediction_interval*.csv`, `stability_by_origin.csv`, `feature_importance.csv` and `tree_rules.csv` equal the earlier files, apart from the new `avg_rel_improve_vs_A` column. The E2, E3, E4 and E7 arms reproduce the rolling-refit table of the section "Ablations refit like the model selection".
+
+### Headline
+
+| | Validation | Test | Two-month check |
+|---|---:|---:|---:|
+| Final MAE (baseline A) | 88.31 (108.58) | 298.73 (322.98) | |
+| Pooled, seen / held out | +20.5% / +6.6% | +6.7% / +18.0% | −9.9% / −4.0% |
+| 90% interval, pooled, seen | −5.8% to +45.6% | −9.0% to +24.4% | |
+| Typical category, seen / held out | +6.7% / +5.4% | +12.0% / +12.2% | −0.5% / −2.1% |
+| Categories beating A, seen / held out | 71.9% / 71.1% | 75.9% / 78.1% | 39.9% / 42.1% |
+| Worst week | −54.7% (2019-12-07) | −88.9% (2020-02-01) | |
+
+### Ablations, rolling refit
+
+| Arm | Validation MAE | Test MAE |
+|---|---:|---:|
+| base (final configuration) | 88.31 | 298.73 |
+| purchase only (E2) | 104.43 | 335.13 |
+| with category identity (E3) | 113.99 | 228.65 |
+| lookback 14 / 28 (E4) | 103.20 / 100.89 | 279.72 / 268.94 |
+| raw / log-ratio target (E7) | 406.51 / 111.50 | 597.30 / 277.65 |
+
+### Sensitivity
+
+Under the typical-category score the final model would be linear, log-ratio target, lookback 14, w = 0.4: validation 91.41, test 265.76, worst weeks −44.2% and −18.7%, +11.8% / +9.9% typical on the two-month check (previous section; files in `reports/tables/product_home/sensitivity_avg_rel/`).
+
+## Month feature removed, 6 December 2026
+
+### What changed
+
+- `cal_target_month` was removed from `src/demandlens/features/build_features.py` (feature list and window builder). With five months of data each month occurs once, so the unpenalised linear model used it as a time index and extrapolated it. Without it the previous final model (linear, relative target, lookback 7, w = 0.4) is 15.8% worse than baseline A on seen categories in validation and 4.6% worse on test, against +20.5% and +6.7% with it.
+- `EXPERIMENT_BASE` in `src/demandlens/evaluation/ablation.py` is now the new final configuration: linear, log-ratio target, lookback 14, shrink 0.2. `E7_TARGETS` is raw, relative, log-ratio, so the last arm is the final target.
+- The removal was decided after the test weeks had been scored.
+
+### Commands
+
+```
+python scripts/train_all.py
+python scripts/run_experiments.py
+python scripts/export_figures.py
+python reports/experiment_logs/m6/stability_by_origin.py
+python scripts/run_experiments.py --split test --overwrite
+python reports/experiment_logs/m6/append_e1_entries.py
+python reports/experiment_logs/m6/test_interval_coverage.py
+python scripts/experiments/product_home/run_models.py --profile two_month
+python -m pytest tests -q                                       148 passed
+```
+
+Notebooks 05, 06 and 07 were re-executed.
+
+### Selection
+
+Pooled MAE on seen categories, as before. None of the 210 unshrunk configurations beats baseline A in validation; the lowest CV MAE among them is the tuned AdaBoost model (log-ratio target, lookback 28, −5.1% / −7.2%). After shrinkage the chosen pair is linear regression, log-ratio target, lookback 14, w = 0.2. The next best family, LightGBM with w = 0.1, gains 3.0% in validation.
+
+### Headline
+
+| | Validation | Test | Two-month check |
+|---|---:|---:|---:|
+| Final MAE (baseline A) | 102.65 (108.58) | 306.87 (322.98) | |
+| Pooled, seen / held out | +6.0% / +2.1% | +4.9% / +6.7% | +5.4% / +5.8% |
+| 90% interval, pooled, seen | −1.4% to +21.0% | −0.4% to +12.5% | |
+| Typical category, seen / held out | +2.9% / +3.0% | +5.7% / +5.1% | +6.2% / +5.4% |
+| Categories beating A, seen / held out | 69.6% / 71.1% | 90.6% / 86.7% | 91.5% / 87.9% |
+| Worst week | −7.5% (2020-01-04) | −32.3% (2020-02-01) | |
+
+### Ablations, rolling refit
+
+| Arm | Validation MAE | Test MAE |
+|---|---:|---:|
+| base (final configuration) | 102.65 | 306.87 |
+| purchase only (E2) | 105.98 | 317.79 |
+| with category identity (E3) | 102.18 | 287.48 |
+| lookback 7 / 28 (E4) | 106.75 / 102.08 | 308.70 / 306.05 |
+| raw / relative target (E7) | 282.55 / 110.37 | 439.60 / 322.44 |
+
+### Sensitivity
+
+Rerun without the month feature with `modelling.selection_metric: avg_rel_imp_A_seen`: the selection picks linear, log-ratio target, lookback 14, w = 0.4. Validation 105.15 (+3.2%), test 291.97 (+9.6%), worst weeks −15.2% and −74.5%, +11.6% / +9.6% typical on the two-month check. The files in `reports/tables/product_home/sensitivity_avg_rel/` were replaced by this run (selection tables, model card, E1, stability and two-month tables; no ablations).
+
+## Reporting fixes, 6 December 2026
+
+No model was trained and no split was scored.
+
+### What changed
+
+| File | Change | Why |
+|---|---|---|
+| `scripts/run_experiments.py`, `models/metrics.json` | the `note` now reads "test-split evaluation; the test weeks were scored more than once during development (change log in docs/evaluation_protocol.md)"; `metrics.json` was edited in place, `generated_at` and every number are unchanged | the old note said the test had been run once after the freeze, which the change log contradicts |
+| `reports/experiment_logs/m6/stability_by_origin.py` | the reference is no longer hard-coded to the random forest; it is the best other family on the CV whose CV-chosen shrink weight is above 0 (now LightGBM, raw target, lookback 14, w = 0.1) | the random forest's CV-chosen weight became 0 after the month feature was removed, so its column repeated baseline A |
+| `reports/tables/stability_by_origin.csv` | regenerated; the final-model and baseline-A columns are identical to the previous file, the reference column is new | as above |
+| `docs/evaluation_protocol.md` | the five update sections and the audit note were merged into *Current results*, *Known limitations of the current configuration* and a *Change log*; statements that no longer held (test scored once, no negative forecast, E3 fitted on 11,960 rows) were corrected | a reader had to go through four superseded versions to find the current result |
+
+`reports/tables/product_home/sensitivity_avg_rel/stability_by_origin.csv` was not regenerated: the prediction files of that run have been replaced, so its reference column (random forest, w = 0) still repeats baseline A. The protocol says so.
+
+### Commands
+
+```
+python reports/experiment_logs/m6/stability_by_origin.py
+```
+
+LightGBM's worst weeks, all categories: −5.1% (2019-12-07) in validation and −0.4% (2020-02-08) on test, against −7.5% and −32.3% for the final model.

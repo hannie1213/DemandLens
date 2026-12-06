@@ -41,6 +41,7 @@ def main() -> None:
             "rmse": _num(r["rmse"]),
             "wape": _num(r["wape"]),
             "improve_vs_A": _num(r["improve_vs_A"]),
+            "avg_rel_improve_vs_A": _num(r["avg_rel_improve_vs_A"]),
             "share_cats_beating_A": _num(r["share_cats_beating_A"]),
         }
         for r in rows

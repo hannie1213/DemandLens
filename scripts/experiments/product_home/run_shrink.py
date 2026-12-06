@@ -13,6 +13,8 @@ sys.path.insert(0, str(HERE))
 import run_models as rm
 
 WEIGHTS = [round(w, 1) for w in np.arange(0.0, 1.01, 0.1)]
+N_BOOT = 2000
+BOOT_LEVEL = 0.9
 
 
 def shrink(df, w):
@@ -28,7 +30,7 @@ def save_final():
     from demandlens.models.registry import get_model
 
     cv = pd.read_csv(rm.OUT / "shrink_cv.csv")
-    chosen = cv.sort_values("mae_seen").iloc[0]
+    chosen = rm.best_first(cv).iloc[0]
     test = pd.read_csv(rm.OUT / "shrink_test.csv")
     test_row = test[(test.model == chosen.model) & (test.w == chosen.w)].iloc[0]
     L, mo, tgt, evs, w = int(chosen.lookback), chosen.model, chosen.target, chosen.events, float(chosen.w)
@@ -69,7 +71,9 @@ def save_final():
         },
         "training_range": {"purchase_last7_total": [float(last7.min()), float(last7.max())]},
         "selection": {
-            "rule": "lowest rolling-origin CV MAE on seen categories over (model, shrink weight)",
+            "rule": f"best rolling-origin CV {rm.SELECT} over (model, shrink weight); "
+                    "per-family candidates chosen on the same metric",
+            "metric": rm.SELECT,
             "cv": clean(chosen.to_dict()),
             "test": clean(test_row.to_dict()),
         },
@@ -85,7 +89,7 @@ def main():
         save_final()
         return
     best = pd.read_csv(rm.OUT / "cv_all_configs.csv")
-    best = best[best.events != "all"].sort_values("mae_seen").drop_duplicates("model")
+    best = rm.best_first(best[best.events != "all"]).drop_duplicates("model")
     configs = [(int(r.lookback), r.model, r.target, r.events, json.loads(r.params)) for _, r in best.iterrows()]
 
     cv_runs = Parallel(n_jobs=len(configs), backend="threading")(delayed(rm.run_cv)(*c) for c in configs)
@@ -96,10 +100,10 @@ def main():
     cv = pd.DataFrame(rows)
     cv.to_csv(rm.OUT / "shrink_cv.csv", index=False, float_format="%.4f")
 
-    chosen = cv.sort_values("mae_seen").iloc[0]
-    best_w = cv.sort_values("mae_seen").drop_duplicates("model")
-    print("best weight per model (CV, seen):")
-    print(best_w[["model", "target", "lookback", "w", "imp_A_seen", "imp_A_held", "share_beat_A_seen"]].round(3).to_string(index=False))
+    chosen = rm.best_first(cv).iloc[0]
+    best_w = rm.best_first(cv).drop_duplicates("model")
+    print("best weight per model (CV, seen), selection metric", rm.SELECT)
+    print(best_w[["model", "target", "lookback", "w", "avg_rel_imp_A_seen", "imp_A_seen", "imp_A_held", "share_beat_A_seen"]].round(3).to_string(index=False))
     print("chosen on CV:", chosen.model, chosen.target, int(chosen.lookback), "w =", chosen.w, flush=True)
 
     by_model = {c[1]: c for c in configs}
@@ -111,12 +115,48 @@ def main():
     test = pd.DataFrame(out).drop_duplicates(["model", "w"])
     test["chosen_on_cv"] = (test.model == chosen.model) & (test.w == chosen.w)
     test.to_csv(rm.OUT / "shrink_test.csv", index=False, float_format="%.4f")
-    print(test[["model", "kind", "w", "imp_A_seen", "imp_A_held", "share_beat_A_seen", "share_beat_A_held", "chosen_on_cv"]].round(3).to_string(index=False), flush=True)
+    print(test[["model", "kind", "w", "avg_rel_imp_A_seen", "imp_A_seen", "imp_A_held", "share_beat_A_seen", "share_beat_A_held", "chosen_on_cv"]].round(3).to_string(index=False), flush=True)
 
     cv_by_model = {c[1]: r for c, r in zip(configs, cv_runs)}
     test_by_model = dict(zip(best_w.model, test_runs))
+    write_bootstrap(best_w, cv_by_model, test_by_model, chosen)
     write_predictions(cv_by_model, test_by_model, chosen)
     save_final()
+
+
+def write_bootstrap(best_w, cv_by_model, test_by_model, chosen):
+    from demandlens.evaluation.metrics import bootstrap_improvement
+
+    chosen_name = f"{chosen.model}_w{chosen.w}"
+    out = []
+    for split, runs, origins, outage in (("validation", cv_by_model, rm.CV_ORIGINS, True),
+                                         ("test", test_by_model, rm.TEST_ORIGINS, False)):
+        wide, names = None, []
+        for _, b in best_w.iterrows():
+            name = f"{b.model}_w{b.w}"
+            part = shrink(runs[b.model], b.w).set_index(["category_id", "input_end_date"])
+            part = part[["y", "A", "y_pred"]].rename(columns={"y_pred": name})
+            wide = part if wide is None else wide.join(part[[name]], how="inner")
+            names.append(name)
+        _, m28 = rm.DATA[max(rm.LOOKBACKS)]
+        q = m28[m28.input_end_date.isin(origins) & m28.common]
+        if outage:
+            q = q[~q.target_outage]
+        b_name = f"baseline_B_L{max(rm.LOOKBACKS)}"
+        wide = wide.join(q.set_index(["category_id", "input_end_date"])[["B"]].rename(columns={"B": b_name}), how="inner")
+        names.append(b_name)
+        wide = wide.reset_index()
+        for group, ids in (("seen", rm.seen), ("held", rm.held)):
+            t = bootstrap_improvement(wide[wide.category_id.isin(ids)], names, "A", compare_to=chosen_name,
+                                      n_boot=N_BOOT, level=BOOT_LEVEL, seed=rm.SEED)
+            t.insert(0, "group", group)
+            t.insert(0, "split", split)
+            out.append(t)
+    table = pd.concat(out, ignore_index=True)
+    table["chosen_on_cv"] = table.forecast == chosen_name
+    table.to_csv(rm.OUT / "selection_bootstrap.csv", index=False, float_format="%.4f")
+    print(table[(table.group == "seen")][["split", "forecast", "metric", "estimate", "lo", "hi", "diff_lo", "diff_hi"]]
+          .round(3).to_string(index=False), flush=True)
 
 
 PRED_COLUMNS = ["sample_id", "category_id", "input_end_date", "target_start_date", "target_end_date",
@@ -159,6 +199,11 @@ def write_predictions(cv_by_model, test_by_model, chosen):
         df = pd.concat([_unified(d, split, model, name) for split, d in parts], ignore_index=True)
         df.to_csv(out_dir / f"{name}.csv", index=False)
     print(f"wrote {len(files)} prediction files to {out_dir}", flush=True)
+    stale = sorted(p.name for p in out_dir.glob("*.csv") if p.stem not in files)
+    for name in stale:
+        (out_dir / name).unlink()
+    if stale:
+        print("removed prediction files of earlier candidates:", ", ".join(stale), flush=True)
 
 
 if __name__ == "__main__":
