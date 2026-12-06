@@ -1,4 +1,4 @@
-# Data Quality Category Selection and Time Splitting
+# Data Preprocessing and Quality (M3 Report)
 
 > **Historical record (two-month data).** This document describes the October-November 2019 table
 > (61 days) used before the data was extended. The current five-month dataset (October 2019 -
@@ -7,127 +7,110 @@
 
 Author: [Name and student ID]. Date: 20 November 2026.
 
-We checked the supplied daily tables and prepared category candidates for later model comparison. This section covers data quality, category selection, calendar completion and time splitting. Raw-file loading and aggregation are described in the data preparation section. Features and model results are not included here.
+## 1 Data Quality Audit
 
-## 1 Data quality audit
+We reviewed the two-month table and the cosmetics table, and verified the commodity attribution rules, category qualification conditions and calendar integrity of the five-month extended data. The three tables use the same data contract. They contain the date, category ID, category code, and count of views, cart events, and purchase events. Each row represents one category on one UTC date. The checks include valid dates, non-negative integer counts, and repeated date-category pairs. 
+The five-month primary table contains 96,408 rows, covering 152 days and 690 categories. The two-month table contains 36,555 rows over 61 days and 691 categories. And the cosmetics table contains 63,546 rows over 152 days and 525 categories.
 
-### Input scope
+For the two-month and cosmetics tables, the invalid dates, invalid counts and repeated date-category pairs are all 0. However, the category names are often missing. There are 21,913 rows without a category_code in the two-month table and 61,360 in the cosmetics table. The zero-purchase rows in the existing records accounted for 33.36% and 24.35% respectively. We did not remove these observations.
 
-The primary dataset is [eCommerce Behavior Data from Multi-category Store](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store). The supplied daily table covers October and November 2019, with 36,555 rows, 61 dates and 691 category IDs. The second dataset is [eCommerce Events History in Cosmetics Shop](https://www.kaggle.com/datasets/mkechinov/ecommerce-events-history-in-cosmetics-shop). Its supplied table covers October 2019 to February 2020, with 63,546 rows, 152 dates and 525 category IDs. These row counts describe daily aggregates rather than raw events.
+Table 1 summarizes the completed quality checks. The indicators which have not been separately calculated for the five-month table are marked as “Not separately calculated”, and not recorded as zero. The existing quality_report.csv records the checks for the two-month and cosmetics tables.
 
-Both tables contain date, category_id, category_code, views, cart and purchase. Each row represents one category on one UTC date. The prediction target is the number of purchase events, which does not necessarily equal the number of orders or items sold. Category IDs are stored as exact decimal strings during processing to avoid rounding large identifiers.
+Table 1 Quality audit results
+| Check | Five-month table | Two-month table | Cosmetics table |
+|---|---:|---:|---:|
+| Rows | 96,408 | 36,555 | 63,546 |
+| Invalid dates / counts / duplicate keys | Not separately calculated | 0 / 0 / 0 | 0 / 0 / 0 |
+| Rows without category_code | Not separately calculated	| 21,913 | 61,360 |
+| IDs with more than one non-empty code |	Not separately calculated	| 0 |	0 |
+| Zero-purchase rows | Not separately calculated | 33.36%	| 24.35% |
+| Site peak days | Not separately calculated | 3 (15–17 Nov) | 0 |
+| Category purchase-day peaks | Not separately calculated | 3,247	| 3,202 |
+| Missing category-day combinations	| 8,472	| 5,596	| 16,254 |
 
-### Checks and row counts
+We checked the relationship between category IDs and names. In the two-month table, the situation where one ID corresponds to multiple non-empty names is 0, but 58 names are shared by multiple IDs. The corresponding figures for cosmetics are zero and three. The category paths have two, three, or four levels in the two-month table, and two or three levels in cosmetics. Therefore, the name is used for display, not for merging category IDs. Categories with different path depths also cannot be assumed to have the same semantic level.
 
-We checked missing fields, dates, count values, repeated date-category keys, category names, calendar gaps, zero purchases and unusual peaks. No observations were removed, and both input row counts stayed unchanged. Monthly integer-valued text such as 72.0 was converted to an integer in memory. This did not change the row counts or event totals. We did not rewrite the source files.
+The peak check is conducted using "median + 10 × the median absolute deviation (MAD)". When MAD is zero, the threshold becomes 5 × median. The two-month table has three flagged site-wide peak days: November 15, 16 and 17. However, the cosmetics table does not have any such peak days. Flagged values are kept for review and are not automatically deleted.
 
-| Check | Primary | Cosmetics |
-|---|---:|---:|
-| Rows before and after quality audit | 36,555 → 36,555 | 63,546 → 63,546 |
-| Invalid dates | 0 | 0 |
-| Missing category IDs | 0 | 0 |
-| Invalid event counts | 0 | 0 |
-| Missing views/cart/purchase values | 0 / 0 / 0 | 0 / 0 / 0 |
-| Repeated date-category keys | 0 | 0 |
-| Rows without category_code | 21,913 | 61,360 |
-| IDs with no readable code | 414 | 507 |
-| IDs with multiple nonempty codes | 0 | 0 |
-| Codes shared by multiple IDs | 58 | 3 |
-| Observed code depths | 2, 3, 4 | 2, 3 |
-| Dates with no site record | 0 | 0 |
-| Missing pairs on all-category calendar | 5,596 | 16,254 |
-| Observed rows with zero purchases | 12,195 (33.36%) | 15,473 (24.35%) |
-| Flagged site-day peaks | 3 | 0 |
-| Flagged category purchase-day peaks | 3,247 | 3,202 |
+The missing dates are not directly regarded as zero. By calculating based on all categories and all dates, it gives 8,472 missing category-date pairs in the five-month table, 5,596 in the two-month table, and 16,254 in cosmetics. These numbers indicate the absence of observation records and cannot independently prove collection failures or true zero events. The original duplicate events cannot be directly confirmed by the daily tables. The upstream records report matching retained fields, but matching fields do not necessarily describe the same event. We did not independently sample raw events or remove records on this basis.
 
-The full calendar combines all observed categories with all dates in the supplied period. Some categories may not have been active throughout that period, so missing pairs do not by themselves indicate a collection failure. Zero-purchase rates are calculated from observed rows only. Code depth measures the number of dot-separated path levels. Since the observed paths have different depths, the categories cannot be assumed to share the same semantic level. Category names are not used to merge IDs, and missing names remain anonymous.
+The quality results are recorded in reports/tables/quality_report.csv. Gaps in the selected cosmetics categories are listed in reports/tables/gap_review_cosmetics.csv.
 
-Peak checks use a threshold of median + 10 × median absolute deviation. When the deviation is zero, the threshold becomes 5 × median. This rule identifies values for review rather than proving that they are errors. No flagged values were deleted. The primary site has three flagged dates: November 15, 16 and 17.
+## 2 Product Assignment Rules and Eligibility
 
-### Audit limits
+In December 2019, the store reorganized its category IDs. Some of the old IDs were reused, and the category_codes attached to the new IDs after December are also unreliable. Therefore, directly connecting the ID or name of each month category may result in an incomplete sequence. 
 
-We did not scan the raw event files again. Raw-level checks therefore rely on the supplied aggregation records. Matching retained event fields cannot prove that two records are duplicate events. We did not independently sample raw events or remove records on that basis. Zero repeated daily keys does not mean there are no duplicate raw events.
+An earlier project method linked old and new IDs, but these links could merge unrelated categories. The delivery version was thus changed to be based on the product ID, to determine a fixed category for the product, namely "home". We reviewed these assignment rules and eligibility conditions without repeating the raw-data loading and aggregation.
 
-## 2 Category selection and calendar completion
+The classification of goods has four steps.
 
-### Selection basis
+### For each product observed in October or November, select the category with the highest total event count across those two months. Ties are resolved by purchase count, followed by the smaller category ID.
 
-We prepared a 10-category candidate and a 20-category candidate. Selection uses development data only and considers history completeness, purchase activity and stable category definitions. Less active categories are also included. We use October 2019 for primary selection and October–November 2019 for cosmetics selection. Later validation and test records do not determine eligibility or ranking.
+### The events of the same goods in subsequent months continue to be counted under the same "home" category, maintaining the category definition before December.
 
-A category must have a record on every development date, at least seven purchase events in that period and no conflicting nonempty category codes. A missing name does not remove the ID. These rules leave 471 eligible primary categories and 380 eligible cosmetics categories. We chose full development coverage and seven purchases as the thresholds. The assignment does not specify these values.
+### Check the event attribution of the new goods that first appeared in December and later. If one "home" category accounts for at least 80% of the events of the known goods, the new goods inherit that "home", otherwise their events are dropped.
 
-We rank eligible categories by development purchase count. We then divide them into high, middle and low activity groups with roughly equal numbers of categories. The 10-category candidate takes 6, 3 and 1 from these groups, while the 20-category candidate takes 12, 6 and 2. Selection starts with the highest purchase count within each group. Numeric ID breaks ties and keeps the result repeatable. The quotas avoid selecting only popular categories. The 60/30/10 allocation is our proposed rule, not a ratio shown to be optimal. We retain both candidates for later model comparison.
+### Category names only use October and November records. And the most frequent category_code is selected. When there is no name, retain the ID and use the top three brands with the most events as supporting display information.
 
-Development purchase coverage is calculated as the selected categories’ purchase events divided by all purchase events in the same source and development period. This measures the share of observed purchase activity covered by the selection. It does not represent the share of users or future purchases.
+The five-month qualified category must meet three conditions simultaneously: 152 days of records every day; no less than seven purchases in October 2019; and the estimated discarded purchase ratio from December onwards does not exceed 20%. Among them, the denominator of the loss ratio is the sum of the retained purchases and the estimated discarded purchases. This filtering condition is set to reduce the underestimation of the sequence caused by the classification of losses.
 
-| Source | Proposed categories | Development purchase coverage |
-|---|---:|---:|
-| Primary | 10 | 62.82% |
-| Primary | 20 | 71.01% |
-| Cosmetics | 10 | 24.37% |
-| Cosmetics | 20 | 36.65% |
+The original candidate lists and the five-month eligible set use different selection rules. The original 10-category and 20-category candidate lists were selected using October 2019 development data only. The five-month eligible set also uses full-period completeness and loss estimates from December onwards, which is a retrospective data review.
 
-The four selection tables record each selected ID, purchase total, zero-purchase-day rate, observed days, consecutive history, missing days and activity group. Selected primary categories each have 31 development days, while selected cosmetics categories each have 61. The 20-category set contains the 10-category set and adds six high-activity, three middle-activity and one low-activity categories. These additions follow the group quotas rather than the next ten positions in the overall ranking. The tables prepare both candidates but do not show whether either gives better model performance.
+The parameters are recorded in config/product_home.yaml. The method is described in docs/data_processing_product_home.md.
 
-### Calendar results
+## 3 Checks on the Assignment Rules and Eligibility
 
-For each candidate, we create every category-date combination in the source period. Existing counts are copied unchanged. A missing row stays unknown unless source evidence confirms a true zero. Normal site activity alone cannot confirm that a particular category had no events.
+We reviewed the assignment results by using the supplied check tables, and did not aggregate the raw events again. The processing document reports a consistency check for the original two months. This section refers to the results of those checks, but we did not independently recheck every date-category pair.
 
-| Processing stage (10-category candidate) | Primary rows | Cosmetics rows |
-|---|---:|---:|
-| Full aggregated daily input | 36,555 | 63,546 |
-| After quality audit | 36,555 | 63,546 |
-| Observed rows for chosen ten, full period | 610 | 1,449 |
-| Calendar rows after completion | 610 | 1,520 |
-| Added rows with unknown counts | 0 | 71 |
-| Rows filled with confirmed zeros | 0 | 0 |
+The monthly coverage table separates events into direct home assignment, inheritance by new products, and dropped events. The total of these categories is compared with the original count for the corresponding month. Table 2 shows purchase coverage from December to February. The inherited share rises from 1.9% to 9.8%, showing that later months depend more on the new-product assignment rule. Across these three months, 22,370 purchase events were dropped out of 3,197,343 original purchase events, or about 0.70%.
 
-For the 20-category candidate, the primary input remains 36,555 rows and selection produces 1,220 observed rows without adding dates. The cosmetics input remains 63,546 rows, with 2,969 selected observations out of 3,040 expected category-days. The remaining 71 are unknown and are not exported as daily-contract data.
+Table 2: Monthly coverage by purchase events
+| Month | Purchases | Via home | Inherited | Dropped |
+| 2019-12 | 1,162,048 | 97.8% | 1.9% | 0.24% |
+| 2020-01 | 835,007 | 94.5% | 4.8%	 | 0.72% |
+| 2020-02 | 1,200,288 | 89.1% | 9.8% | 1.13% |
 
-The primary exports are daily_category.csv for 10 categories and daily_category_top20.csv for 20 categories. They contain 610 and 1,220 observed rows, with continuous dates and nonnegative integer counts. Neither file represents the final choice. Cosmetics has 1,449 of 1,520 expected rows for 10 categories and 2,969 of 3,040 for 20 categories. Both candidates have the same 71 unknown category-days, so no cosmetics daily CSV is exported. All unknowns belong to category 1487580007189447609, whose development history is complete. The missing dates are scattered between December 2019 and February 2020. Their exact dates are stored in gap_review_cosmetics.csv and the run metadata.
+The supplied checks also compare different inheritance thresholds. At 70%, 80%, and 90%, the eligible sets contain 436, 427, and 418 categories. The corresponding purchase losses from December onwards are approximately 0.54%, 0.70%, and 0.90%. The threshold changes both category coverage and data loss, but this cannot be used to evaluate the performance of the model.
 
-We mark unresolved gaps and exclude samples with unknown days in either the input or target period. This follows the assignment rule. We do not invent zero counts or replace categories because of later missingness. A blank-count CSV would violate the daily contract, so it is not supplied for window generation or feature engineering. A complete daily_category_cosmetics.csv is not available. Source evidence is needed to recover the counts or confirm real zeros.
+The continuity check compares December and November mean daily purchases for thirty large categories. None of their ratios falls outside 0.33–3. This means that no category triggered that particular check. It does not prove that the series contain no other changes or breaks.
 
-## 3 Time splitting
+A total of 460 categories pass the completeness and October purchase conditions. Among them, 33 are excluded because their estimated loss is too high. Eventually, the remaining 427 eligible categories cover approximately 98.55% of all original purchase events. As a supporting comparison, the earlier linked-ID method produced 318 eligible categories and 32 mixed-name groups. The product-home method produces 427 eligible categories and no mixed-name groups. It reduces name mixing, but there were still many anonymous categories.
 
-### Rules and boundaries
+These results are recorded in coverage_by_month.csv, threshold_sensitivity.csv, continuity_top30.csv, dropped_share_by_category.csv, and old_vs_new_grouping.csv.
 
-We implemented split_by_time and its leakage tests. The prediction origin is the last input day, and the target covers the next seven days. A training target must end strictly before the first validation origin. A validation target must end strictly before the first test origin. Categories in the same source use the same origin grid, with evaluation origins seven days apart. Excluding a missing window does not move the grid. We process the stores separately. For example, the primary validation origin is 2019-10-31 and its target covers 2019-11-01 to 2019-11-07.
+## 4 Category Selection, Calendar Completion and Time Splitting
 
-| Source | First validation origin | First test origin | Last test origin | Last available date |
-|---|---|---|---|---|
-| Primary | 2019-10-31 | 2019-11-14 | 2019-11-21 | 2019-11-30 |
-| Cosmetics | 2019-11-30 | 2019-12-31 | 2020-02-18 | 2020-02-29 |
+We selected categories using October development records from the original two-month table. A candidate must have a record on every development date, at least seven purchase events, and there should be no conflicts in the nonempty category codes. Categories without names remain eligible. The qualified categories were sorted by purchase volume and then divided into high, medium, and low active groups with approximately equal numbers of categories. The 10-category candidate takes 6, 3, and 1 from these groups. The 20-category candidate takes 12, 6, and 2. In case of ties, they were sorted by numerical ID.
 
-The proposed dates are stored in config/config.yaml and evaluation_protocol.md. Both candidate sizes use the same dates within each source. Each source profile contains its own candidate lists and split settings, and there is no primary-only top-level split alias. Window metadata identifies the dataset; a missing or different source identity raises an error. The final count remains unset, while default_count 10 is only a reading convenience. The split protocol must be fixed before model comparison and must not be changed later based on test results.
+The two candidates covered 62.82% and 71.01% of the purchases during the development period respectively. Their IDs were all the original IDs before December, and all are included in the five-month eligible set of 427 categories. Therefore, the lists are retained as subsets of that set.
 
-### Feasibility and tests
+The five-month process also separates training categories from held-out categories. To preserve the original candidates, held-out categories are sampled from eligible categories outside the 20-category list. The random seed was 42, and a total of 128 categories were selected, approximately 30% of the full eligible set. The other 299 categories are used for training.
 
-The following table reports the number of usable windows for each candidate and input length after unknown input or target days are excluded. These counts audit date metadata only. They do not represent generated features, trained models or prediction results. Detailed category-level records are stored in the run manifest.
+For both candidates, we checked whether each category has continuous dates throughout the source period. The existing counts remained unchanged, and only when the source evidence confirmed that the value was truly zero was zero padding allowed. The five-month primary candidates contain 1,520 rows for 10 categories and 3,040 for 20 categories. Both cover all 152 days, and no zero-filled rows were added.
 
-| Source | Categories | Input days | Training | Validation | Test |
-|---|---:|---:|---:|---:|---:|
-| multi_store | 10 | 7 | 170 | 10 | 20 |
-| multi_store | 10 | 14 | 100 | 10 | 20 |
-| multi_store | 10 | 28 | 0 | 10 | 20 |
-| multi_store | 20 | 7 | 340 | 20 | 40 |
-| multi_store | 20 | 14 | 200 | 20 | 40 |
-| multi_store | 20 | 28 | 0 | 20 | 40 |
-| cosmetics | 10 | 7 | 470 | 36 | 72 |
-| cosmetics | 10 | 14 | 400 | 36 | 72 |
-| cosmetics | 10 | 28 | 260 | 36 | 72 |
-| cosmetics | 20 | 7 | 940 | 76 | 152 |
-| cosmetics | 20 | 14 | 800 | 76 | 152 |
-| cosmetics | 20 | 28 | 520 | 76 | 152 |
+Both cosmetics candidates contain the same 71 unknown dates. There is no evidence confirming that these are true zeros, so they remain unknown. A complete cosmetics daily table is not exported for window generation or feature engineering.
 
-The test suite contains 37 passing checks in tests/test_data.py and tests/test_splits.py. It checks daily values and keys, development-only selection, calendar gaps, strict time boundaries and unknown-window exclusion. Source mismatch and unavailable daily exports are also checked. Feature construction and project integration are outside these tests. The affected cosmetics category has no usable validation or test windows, so its error is unavailable rather than zero.
+The prediction origin is the last input day, and the target covers the following seven days. In the original fixed split, training targets must end strictly before the validation origin, and validation targets must end strictly before the test origin. Categories within a source share a seven-day evaluation grid. Missing windows do not move that grid, and windows touching unknown input or target dates are excluded.
 
-The primary validation set contains one weekly target period shared by ten or twenty category samples. These samples do not provide ten or twenty independent validation weeks, which limits tuning and model-selection conclusions. Increasing the candidate size adds categories but not evaluation dates. The larger window count should therefore not be treated as additional independent time evidence.
+The five-month process uses rolling validation. Each fold’s training range follows the new process implementation. The configuration contains eight validation origins from November 30, 2019 to January 18, 2020, and four test origins on February 1, 8, 15, and 22. Table 3 reports window counts from that process, not results from the original fixed split. The total window count is not the training count for an individual fold. It also includes validation, test, and held-out-category windows.
 
-### Limitations
+Table 3: Window counts
+| Input days | Total windows | Validation windows |	Test windows | Training categories | Held-out categories |
+| 7 |	59,353 | 2,989 | 1,708 | 299 | 128 |
+| 14 | 56,364	|	2,989	| 1,708	| 299	| 128 |
+| 28 | 50,386	| 2,989	| 1,708	| 299	| 128 |
 
-At the time of this report the primary input covered two months, below the formal requirement of at least four months, and produced no 28-day training samples. This has since been resolved: the five-month product-home table (October 2019 - February 2020, 152 days) meets the requirement and supports 7-, 14- and 28-day lookbacks (see data_processing_product_home.md). Both cosmetics candidates still contain 71 unknown category-days. Sparse category names limit interpretation, and neither dataset is established as a Southeast Asian sample.
+Candidate lists and category partitions are recorded in config/category_split_product_home.json. Window counts are recorded in reports/tables/product_home/split_counts.csv.
 
-We will compare both candidate sizes after models are available. Model training and metrics are part of the model evaluation work. The final count should be selected using validation results before final testing. We do not report comparative model results here.
+## 5 Limitations
 
-Quality numbers are recorded in reports/tables/quality_report.csv. The four category selection tables contain per-category statistics. Candidate readiness and window counts are in reports/m3_run_manifest.json. Actual run records are in reports/experiment_logs/m3/run_log.md.
+From December to February, the method drops 0.24%–1.13% of purchases in each month. Across the three months, dropped events account for about 1.37% of all view, cart, and purchase events. Another 33 categories are excluded because their estimated purchase loss is too high.
+
+Some contract and quality checks for the five-month table have not been separately calculated. Table 1 marks them as “Not separately calculated”, rather than zero. The existing quality report covers only the original two-month and cosmetics tables.
+Products that genuinely change category after November still remain under their original home. The table therefore represents the pre-December category structure rather than every later category change.
+
+Of the 427 eligible categories, 257 have no category_code. They are identified using IDs and supporting information from their top three brands.
+
+The full five-month table has 8,472 missing category-date pairs. These were not filled with zeros. Eligible categories have complete 152-day records, but the full table does not have complete coverage.
+
+True duplicate raw events remain unconfirmed. The upstream records provide signals based on matching retained fields, and no independent raw-event sampling was performed here.
