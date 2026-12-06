@@ -84,7 +84,8 @@ def main():
     if "--final-only" in sys.argv:
         save_final()
         return
-    best = pd.read_csv(rm.OUT / "cv_all_configs.csv").sort_values("mae_seen").drop_duplicates("model")
+    best = pd.read_csv(rm.OUT / "cv_all_configs.csv")
+    best = best[best.events != "all"].sort_values("mae_seen").drop_duplicates("model")
     configs = [(int(r.lookback), r.model, r.target, r.events, json.loads(r.params)) for _, r in best.iterrows()]
 
     cv_runs = Parallel(n_jobs=len(configs), backend="threading")(delayed(rm.run_cv)(*c) for c in configs)

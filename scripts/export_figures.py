@@ -55,7 +55,7 @@ def _base_label(label):
     if label.startswith("B_L"):
         return f"weekly avg L{label[3:]}"
     if label == "final":
-        return "final (shrink w=0.1)"
+        return "final (shrink w=0.4)"
     return label
 
 

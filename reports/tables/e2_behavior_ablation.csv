@@ -1,3 +1,3 @@
 arm,n_available,n_samples,mae,rmse,wape,mae_baseline_A,improve_vs_A,improve_vs_B,median_cat_improve_vs_A,share_cats_beating_A,delta_mae_vs_reference,share_cats_better_than_reference
-purchase_only,2989,2989,123.8244,1150.4939,0.2303,106.7317,-0.1601,-0.1601,-0.0241,0.4379,0.0000,0.0000
-with_behavior,2989,2989,122.4054,1257.3781,0.2276,106.7317,-0.1469,-0.1469,0.0252,0.5761,-1.4190,0.7658
+purchase_only,2989,2989,235.3188,2926.4536,0.4376,108.5785,-1.1673,-1.1673,-0.4252,0.0328,0.0000,0.0000
+with_behavior,2989,2989,236.7636,2973.2498,0.4403,108.5785,-1.1806,-1.1806,-0.4847,0.0468,1.4448,0.2272

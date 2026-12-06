@@ -69,7 +69,7 @@
 | --- | --- | --- | --- |
 | `ev_input_promo_days_last7` | Promotion days in the last 7 input days | count of promo days | `[t-6, t]` |
 | `ev_input_promo_days_prev7` | Promotion days in the previous 7 input days | count of promo days | `[t-13, t-7]` (0 when L=7) |
-| `ev_target_promo_days` | Promotion days in the target week | count of promo days | target week (only in the `all` set; assumes a known promotion calendar) |
+| `ev_target_promo_days` | Promotion days in the target week | count of promo days | target week (only in the `all` set; assumes a known promotion calendar; not used in tuning or model selection) |
 | `ev_target_season_days` | Season days in the target week | count of season days | target week (season list is empty, so always 0) |
 
 - **Promotion days** come from `detect_site_events`: all categories are summed per day, and a day is a promotion day when its views are at least 1.2x, or its purchases at least 1.3x, the median of the **previous** 15 days (at least 5 of them). The day itself and later days are never part of the reference, so a promotion flag on day d uses only days up to d.

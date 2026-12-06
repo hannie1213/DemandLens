@@ -239,10 +239,11 @@ EXPERIMENT_BASE = {
     "candidate": "eligible",
     "lookback": 7,
     "model": "linear",
-    "target": "logratio",
+    "target": "relative",
     "events": "input",
     "use_behavior": True,
     "use_category": False,
+    "shrink": 0.4,
     "seed": 42,
 }
 ENGINE_SPLIT = {"val": "validation", "validation": "validation", "test": "test"}
@@ -365,7 +366,7 @@ def e5_category_errors(preds, split="val", model=FINAL, groups=None):
 
 # E7
 
-def e7_relative_target(split="val", targets=("raw", "logratio")):
+def e7_relative_target(split="val", targets=("raw", "relative")):
     """E7: absolute target vs relative-scale target (control: target)."""
     frames = {t: _experiment_run(split, target=t) for t in targets}
     return _table_from_frames(frames, targets[0])
@@ -624,7 +625,7 @@ def tree_rules(model="tree", max_rules=12):
     """
     from ..models.train import train_and_predict
 
-    res = train_and_predict({**EXPERIMENT_BASE, "model": model})
+    res = train_and_predict({**EXPERIMENT_BASE, "model": model, "target": "logratio", "shrink": None})
     tree, names, logs = _unwrap_tree(res["model"], res["data"]["feature_cols"])
     if int(tree.n_features_in_) != len(names):
         raise ValueError(f"tree expects {tree.n_features_in_} features but {len(names)} names were built")
@@ -675,7 +676,7 @@ def permutation_importance(split="val", models=EXPLAIN_MODELS, repeats=1, seed=4
 
     out = []
     for name in models:
-        res = train_and_predict({**EXPERIMENT_BASE, "model": name})
+        res = train_and_predict({**EXPERIMENT_BASE, "model": name, "shrink": None})
         model, data = res["model"], res["data"]
         cols = data["feature_cols"]
         rows = [data["rows"][i] for i in data["parts"][_engine_split(split)]]
@@ -737,5 +738,5 @@ def run_experiment(name, config=None):
     if key == "E5":
         return e5_category_errors(_preds_from(cfg), split, cfg.get("model", FINAL), groups)
     if key == "E7":
-        return e7_relative_target(split, tuple(cfg.get("targets", ("raw", "logratio"))))
+        return e7_relative_target(split, tuple(cfg.get("targets", ("raw", "relative"))))
     raise ValueError(f"Unknown experiment {name!r}; expected one of {EXPERIMENT_NAMES}")

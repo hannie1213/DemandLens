@@ -1,2 +1,2 @@
 weekday,n_categories,n_samples,total_true,mae,wape,mae_baseline_A,improve_vs_A,share_cats_beating_A
-Sunday,427,2989,1607329.0000,104.9580,0.1952,106.7317,0.0166,0.7658
+Sunday,427,2989,1607329.0000,88.3075,0.1642,108.5785,0.1867,0.7166

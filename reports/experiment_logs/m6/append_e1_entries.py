@@ -2,7 +2,7 @@
 
 The frozen test run wrote `model_comparison.all`, which holds only baseline A and the
 final model. Every other entry of the E1 table is needed to read that comparison
-honestly: on the test grid four entries score below the final model. Re-running the
+honestly: on the test grid several entries score below the final model. Re-running the
 pipeline to regenerate the file would rescore the test split, so this script instead
 copies the numbers from the table the frozen run already wrote. Nothing is fitted,
 nothing is predicted, and the existing keys are left untouched.
@@ -46,6 +46,8 @@ def main() -> None:
         for r in rows
     ]
     entries.sort(key=lambda e: e["mae"])
+    final_mae = next(e["mae"] for e in entries if e["label"] == "final")
+    below = [e["label"] for e in entries if e["mae"] < final_mae]
 
     payload = dict(before)
     # kept at the top level on purpose: anything that iterates the three groups of
@@ -54,16 +56,15 @@ def main() -> None:
     payload["provenance"] = {
         "frozen_run": before["generated_at"],
         "e1_all_entries_source": "reports/tables/test/e1_model_comparison.csv, group=all",
-        "e1_all_entries_added": "2026-12-05",
+        "e1_all_entries_added": before["generated_at"][:10],
         "rescored_on_addition": False,
         "why": (
             "the frozen run wrote baseline_A and final only; the remaining entries are "
             "copied from the table it wrote, so the test split was not scored again"
         ),
         "rank_note": (
-            "entries are ordered by test MAE; four normal entries score below the final "
-            "model (linear, B_L28, rf, tree), lgbm is the events=all row and is not a "
-            "model-family result, and B_L14 is a tie at 0.37 MAE"
+            f"entries are ordered by test MAE; {len(below)} entries score below the final "
+            f"model ({', '.join(below)})"
         ),
     }
 

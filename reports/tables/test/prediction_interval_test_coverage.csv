@@ -1,5 +1,5 @@
 level,band,coverage_test,coverage_min_origin,coverage_max_origin,mean_resid_test,n_test,n_origins,band_source
-0.5,10.98,0.3694,0.281,0.5269,299.786,1708,4,validation residuals of the final model
-0.8,51.174,0.6856,0.5667,0.8735,299.786,1708,4,validation residuals of the final model
-0.9,116.704,0.8156,0.7096,0.9508,299.786,1708,4,validation residuals of the final model
-0.95,253.646,0.9087,0.822,0.9836,299.786,1708,4,validation residuals of the final model
+0.5,11.21,0.3946,0.2857,0.555,298.7283,1708,4,validation residuals of the final model
+0.8,51.442,0.7131,0.5738,0.8642,298.7283,1708,4,validation residuals of the final model
+0.9,118.822,0.8484,0.7096,0.9578,298.7283,1708,4,validation residuals of the final model
+0.95,246.548,0.9163,0.822,0.9836,298.7283,1708,4,validation residuals of the final model

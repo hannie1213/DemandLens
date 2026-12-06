@@ -148,3 +148,75 @@ Two statements described behaviour the code does not have. Neither changes a num
 |---|---|---|
 | `ablation.py`, `prediction_interval` docstring | claimed the test split reports "the share of test cells the validation band covers" | says the coverage columns are NaN on test and points to `test_interval_coverage.py`, which produces that share as a file |
 | `notebooks/06`, E4 markdown | "each arm is scored on its own available rows first" | "each arm reports how many origins it can serve (n_available); the scores are computed on the origins all three arms share" — the arms always share one sample, as the 2,989 equal counts show |
+
+## Re-run after removing the `all` event set, 6 December 2026
+
+The tables above describe the configuration of 4-5 December (linear, log-ratio target, shrink 0.1, centred promotion labels). After the promotion labels were made causal on 4 December, M5's final model became linear, relative target, shrink 0.4, and the M6 tables no longer matched it. This run brings them back in line.
+
+### What changed
+
+| File | Change | Why |
+|---|---|---|
+| `scripts/experiments/product_home/run_models.py` | tuning runs `events` in (`none`, `input`) only | the `all` set counts promotion days inside the target week, which a forecaster does not know |
+| `scripts/experiments/product_home/run_shrink.py` | drops `events == "all"` rows before picking one configuration per family | so no `all` configuration can be a final-model candidate |
+| `src/demandlens/evaluation/ablation.py` | `EXPERIMENT_BASE` = linear, relative target, shrink 0.4; E7 compares raw with relative; permutation importance runs without shrinkage; tree rules keep the log-ratio target | the base arm is now the final configuration; the tree printer reads leaf values as log-ratios |
+| `scripts/export_figures.py` | the final model's label reads `shrink w=0.4` | it showed the old weight |
+| `reports/experiment_logs/m6/append_e1_entries.py` | the rank note and date are computed from the table | the old note named entries that no longer exist |
+| `reports/experiment_logs/m6/stability_by_origin.py` | new | per-origin improvement of the final model and of the random-forest reference, written to `reports/tables/stability_by_origin.csv` |
+
+### Model selection
+
+Stage 1 never used the `all` set, so `cv_summary.csv` is unchanged. In `cv_all_configs.csv` and `e6_tuning_results.csv` the six `all` rows were removed; every other row comes from runs that do not depend on them. `run_shrink.py` was then run in full: it refits the nine per-family candidates on every validation origin and on the test, scores every shrink weight and saves the final model.
+
+- Chosen on CV: linear, relative target, lookback 7, w = 0.4 (seen +20.5%, held out +6.6%), as before. `models/final_model.joblib` is byte-for-byte identical and `models/model_card.json` has the same content.
+- LightGBM's candidate changes from `lgbm_raw_L14_all` to `lgbm_raw_L14_input` (CV-optimal w = 0.1 instead of 0.2). The other twelve prediction files are identical to the previous ones.
+- `reports/predictions/lgbm_raw_L14_all.csv` was removed; `lgbm_raw_L14_input.csv` replaces it.
+
+### Commands
+
+```
+python scripts/experiments/product_home/run_shrink.py
+python scripts/run_experiments.py
+python scripts/export_figures.py          (feature_importance.csv deleted first so it is recomputed)
+python scripts/run_experiments.py --split test          (the old models/metrics.json removed first)
+python reports/experiment_logs/m6/test_interval_coverage.py
+python reports/experiment_logs/m6/append_e1_entries.py
+python reports/experiment_logs/m6/stability_by_origin.py
+python -m pytest tests -q                 139 passed
+```
+
+The test grid was scored again, once, because the protocol changed; the metrics of the superseded configuration were replaced. Notebooks 05, 06 and 07 were re-executed and their findings rewritten.
+
+### Headline
+
+| | Validation (2,989 cells) | Test (1,708 cells) |
+|---|---:|---:|
+| Baseline A MAE | 108.58 | 322.98 |
+| Final MAE | 88.31 | 298.73 |
+| Improvement, all / seen / held out | +18.67% / +20.53% / +6.60% | +7.51% / +6.72% / +17.97% |
+| Categories beating A | 71.7% | 76.6% |
+
+On test nine entries score below the final model (XGBoost 241.36, baseline B L28 243.36, random forest 244.43, SVR 250.33, CatBoost 255.03, LightGBM 267.10, tree 282.83, linear unshrunk 284.95, k-NN 292.85).
+
+### Instability
+
+| Week (origin) | Final vs A | rf log-ratio L28, w = 0.1, vs A |
+|---|---:|---:|
+| worst validation week (2019-12-07) | −54.7% | +3.1% |
+| best validation week (2020-01-04) | +71.4% | +3.3% |
+| test week from 2 February (2020-02-01) | −88.9% | +11.3% |
+| two-month robustness check, seen / held out | −9.9% / −4.0% | not run (lookback 28 needs more history) |
+
+The random forest at w = 0.1 gains +0.8% on validation and +3.5% on test, beats A on 92.6% / 89.1% of seen / held-out categories in the test weeks, and its worst week is −9.2%. It is reported as the steadier reference, not as a replacement: it was not the CV choice.
+
+### Ablations under the new base
+
+| Arm | Validation MAE | Test MAE |
+|---|---:|---:|
+| base (final configuration, fitted once) | 236.76 | 572.15 |
+| purchase only (E2) | 235.32 | 587.55 |
+| with category identity (E3) | 199.56 | 409.99 |
+| lookback 14 / 28 (E4) | 119.85 / 197.40 | 310.70 / 480.43 |
+| raw target (E7) | 536.49 | 742.08 |
+
+The base arm is fitted once on targets before 30 November and loses to baseline A, while the same configuration refit at every origin (E1) beats it. The previous base (linear, log-ratio, no shrinkage) scored 122.41 only with the centred labels; with causal labels the same arm scores 718.93 on validation. Ablation deltas are therefore compared within the single-fit harness only.

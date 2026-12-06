@@ -169,7 +169,10 @@ Outage-day purchases are imputed from the views-to-purchase rate of the previous
 9 models x 4 target types x 3 lookbacks were compared. Six model families were then
 tuned: XGBoost, LightGBM and CatBoost, plus the three best other families that have
 hyperparameters (decision tree, AdaBoost, SVR) (`cv_summary.csv`, `cv_all_configs.csv`,
-`test_summary.csv`; tuning in `reports/tables/e6_tuning_results.csv`).
+`test_summary.csv`; tuning in `reports/tables/e6_tuning_results.csv`). Tuning and model
+selection use only the `none` and `input` promotion sets; the `all` set, which also counts
+the promotion days inside the target week, is not a candidate because a forecaster does
+not know that count.
 
 Improvement in MAE over baseline A (positive = better), seen / held-out categories:
 
@@ -185,8 +188,8 @@ Findings:
   "same as last week". The tuned CatBoost model is the configuration closest to it.
 - In February, most models beat last week, but so does the plain 4-week average
   (+25%): the gain there comes mainly from smoothing a promotion-heavy month.
-- LightGBM, XGBoost and random forest are the best on the February test weeks
-  (+24% to +33% on seen categories) but worse than last week in CV. On the original
+- XGBoost, random forest and SVR are the best on the February test weeks
+  (+22% to +25% on seen categories) but worse than last week in CV. On the original
   two-month data the linear log-ratio model with a 14-day lookback is the best
   configuration (+26% / +26%). Rankings depend on the period and the lookback, so they
   cannot be selected without looking at test results.
@@ -208,12 +211,15 @@ the pair was then scored once on the test:
 |---|---:|---:|---:|
 | CatBoost, w = 1 | -2% / -3% | +21% / +20% | 80% / 73% |
 | Linear relative, w = 0.4 (chosen) | +20.5% / +6.6% | +6.7% / +18.0% | 76% / 78% |
+| Random forest, log-ratio, lookback 28, w = 0.1 | +1.0% / -0.7% | +3.5% / +3.2% | 93% / 89% |
 
 The shrunk linear model has the lowest CV MAE. Its CV gain comes mostly from the week
 after New Year (origin 4 January, +71%), and in the test week from 2 February it is 89%
 worse than last week because it forecast a 12% rise for smartphones that did not happen.
-The CV-optimal weight is 0.4 for CatBoost, 0.2 for LightGBM, 0.1 for random forest and 0
-(no model contribution) for AdaBoost, XGBoost, SVR, KNN and the decision tree.
+The CV-optimal weight is 0.4 for CatBoost, 0.1 for LightGBM, 0.1 for random forest and 0
+(no model contribution) for AdaBoost, XGBoost, SVR, KNN and the decision tree. The shrunk
+random forest is the steadier alternative: its gain is small, but its worst week is 9.2%
+worse than last week, against 89% for the chosen pair (`reports/tables/stability_by_origin.csv`).
 
 **Scope.** The requirements name KNN, decision tree and random forest as the models. Linear
 regression, SVR, AdaBoost, XGBoost, LightGBM and CatBoost were added as an extension.
@@ -234,6 +240,18 @@ baselines the predictor already returns.
 Note that the idea
 of shrinking was motivated by an earlier experiment and by inspecting test weeks, so
 the test score is not entirely untouched by the decision to try it.
+
+**Known limitations, left unchanged.** At lookback 7, nine of the 20 input columns are
+constant in every window, and `purchase_last14_total` and `purchase_last7_avg` are exact
+functions of `purchase_last7_total` (M6 audit in `docs/evaluation_protocol.md`). The
+linear regression is not penalised, so its coefficients are not unique and should not
+be read as effect sizes. Its forecasts are unique: every window, including the test
+weeks, satisfies the same constraints as the training windows (checked numerically), so
+every least-squares solution gives the same forecast. The log-ratio target maps
+forecasts back with `expm1`, which multiplies last week's purchases by an unbounded
+factor; the final model uses the relative target and is not affected. The `all` event
+set, which counts detected promotion days inside the forecast week itself, is no longer
+used in tuning or model selection, so no compared configuration uses it.
 
 **Robustness check on unmodified data.** `run_models.py --profile two_month` repeats
 stage 1 and the test on the original `daily_all_categories.csv` (468 eligible

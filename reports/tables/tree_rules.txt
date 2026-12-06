@@ -1,42 +1,42 @@
 Decision tree rules (fitted on training windows, target = logratio)
-training windows 11960; leaves 31; depth 5; features 20
+training windows 11960; leaves 32; depth 5; features 20
 
 (1 + forecast) = (1 + last week) x multiplier, so 1.05 means +5% over last week.
 Count features are split in log1p space; thresholds below are in original units.
 
- 1. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg > 0.641 and views_last7_total > 1413
-    THEN (1 + forecast) = (1 + last week) x 0.97   [logratio -0.030]
-    7811 training windows (65.3%), depth 5
- 2. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg > 0.641 and views_last7_total <= 1413
-    THEN (1 + forecast) = (1 + last week) x 0.82   [logratio -0.192]
-    1103 training windows (9.2%), depth 5
- 3. IF ev_input_promo_days_last7 > 3.500 and purchase_last14_total > 13.491 and cart_view_ratio <= 0.080 and views_last7_total <= 34132 and purchase_cart_ratio > 0.128
-    THEN (1 + forecast) = (1 + last week) x 0.35   [logratio -1.048]
-    672 training windows (5.6%), depth 5
- 4. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg <= 0.641 and views_last7_total <= 925.000
-    THEN (1 + forecast) = (1 + last week) x 1.05   [logratio +0.046]
-    493 training windows (4.1%), depth 5
- 5. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 <= 2.500 and purchase_last7_avg <= 0.641 and views_last7_total > 925.000
-    THEN (1 + forecast) = (1 + last week) x 1.42   [logratio +0.348]
-    393 training windows (3.3%), depth 5
- 6. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 > 2.500 and cal_target_weekday > 5.000 and purchase_last7_total > 4.477
-    THEN (1 + forecast) = (1 + last week) x 1.31   [logratio +0.270]
-    280 training windows (2.3%), depth 5
- 7. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg > 0.212 and ev_input_promo_days_last7 > 2.500 and cal_target_weekday <= 5.000 and purchase_last7_total > 16.493
-    THEN (1 + forecast) = (1 + last week) x 0.32   [logratio -1.144]
-    254 training windows (2.1%), depth 5
- 8. IF ev_input_promo_days_last7 > 3.500 and purchase_last14_total > 13.491 and cart_view_ratio <= 0.080 and views_last7_total > 34132 and purchase_cart_ratio > 0.251
-    THEN (1 + forecast) = (1 + last week) x 0.24   [logratio -1.413]
-    165 training windows (1.4%), depth 5
- 9. IF ev_input_promo_days_last7 > 3.500 and purchase_last14_total > 13.491 and cart_view_ratio <= 0.080 and views_last7_total > 34132 and purchase_cart_ratio <= 0.251
-    THEN (1 + forecast) = (1 + last week) x 0.29   [logratio -1.248]
-    116 training windows (1.0%), depth 5
-10. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg <= 0.212 and purchase_last14_total > 0.414 and views_last7_total > 560.500 and views_last7_total > 579.999
-    THEN (1 + forecast) = (1 + last week) x 2.32   [logratio +0.840]
-    114 training windows (1.0%), depth 5
-11. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg <= 0.212 and purchase_last14_total > 0.414 and views_last7_total <= 560.500 and views_last7_total > 187.976
-    THEN (1 + forecast) = (1 + last week) x 1.57   [logratio +0.449]
-    112 training windows (0.9%), depth 5
-12. IF ev_input_promo_days_last7 <= 3.500 and purchase_last7_avg <= 0.212 and purchase_last14_total <= 0.414 and views_last7_total <= 1093 and views_last7_total > 178.650
-    THEN (1 + forecast) = (1 + last week) x 3.23   [logratio +1.172]
-    88 training windows (0.7%), depth 5
+ 1. IF cart_view_ratio <= 0.024 and purchase_last7_avg > 0.212 and purchase_last7_total > 4.477 and ev_input_promo_days_last7 <= 0.500 and cal_target_cross_month <= 0.500
+    THEN (1 + forecast) = (1 + last week) x 1.08   [logratio +0.075]
+    2885 training windows (24.1%), depth 5
+ 2. IF cart_view_ratio <= 0.024 and purchase_last7_avg > 0.212 and purchase_last7_total > 4.477 and ev_input_promo_days_last7 > 0.500 and views_last7_total > 2447
+    THEN (1 + forecast) = (1 + last week) x 0.90   [logratio -0.100]
+    2825 training windows (23.6%), depth 5
+ 3. IF cart_view_ratio <= 0.024 and purchase_last7_avg > 0.212 and purchase_last7_total > 4.477 and ev_input_promo_days_last7 <= 0.500 and cal_target_cross_month > 0.500
+    THEN (1 + forecast) = (1 + last week) x 0.90   [logratio -0.110]
+    1358 training windows (11.4%), depth 5
+ 4. IF cart_view_ratio > 0.024 and cal_target_weekday <= 4.500 and ev_input_promo_days_last7 > 2.500 and purchase_last14_total > 5.481 and cart_view_ratio <= 0.080
+    THEN (1 + forecast) = (1 + last week) x 0.34   [logratio -1.076]
+    1131 training windows (9.5%), depth 5
+ 5. IF cart_view_ratio <= 0.024 and purchase_last7_avg > 0.212 and purchase_last7_total > 4.477 and ev_input_promo_days_last7 > 0.500 and views_last7_total <= 2447
+    THEN (1 + forecast) = (1 + last week) x 0.78   [logratio -0.245]
+    935 training windows (7.8%), depth 5
+ 6. IF cart_view_ratio <= 0.024 and purchase_last7_avg > 0.212 and purchase_last7_total <= 4.477 and views_last7_total <= 925.000 and purchase_cart_ratio <= 1.167
+    THEN (1 + forecast) = (1 + last week) x 1.07   [logratio +0.066]
+    450 training windows (3.8%), depth 5
+ 7. IF cart_view_ratio > 0.024 and cal_target_weekday <= 4.500 and ev_input_promo_days_last7 <= 2.500 and cal_target_cross_month <= 0.500 and purchase_last14_total > 16.493
+    THEN (1 + forecast) = (1 + last week) x 0.92   [logratio -0.082]
+    395 training windows (3.3%), depth 5
+ 8. IF cart_view_ratio <= 0.024 and purchase_last7_avg > 0.212 and purchase_last7_total <= 4.477 and views_last7_total > 925.000 and ev_input_promo_days_last7 <= 4.500
+    THEN (1 + forecast) = (1 + last week) x 1.39   [logratio +0.329]
+    389 training windows (3.3%), depth 5
+ 9. IF cart_view_ratio > 0.024 and cal_target_weekday > 4.500 and ev_input_promo_days_last7 <= 3.500 and cal_target_month > 10.500 and ev_input_promo_days_last7 > 1.000
+    THEN (1 + forecast) = (1 + last week) x 0.42   [logratio -0.876]
+    237 training windows (2.0%), depth 5
+10. IF cart_view_ratio > 0.024 and cal_target_weekday > 4.500 and ev_input_promo_days_last7 > 3.500 and purchase_cart_ratio <= 0.243 and cal_target_weekday > 5.500
+    THEN (1 + forecast) = (1 + last week) x 1.54   [logratio +0.431]
+    221 training windows (1.8%), depth 5
+11. IF cart_view_ratio > 0.024 and cal_target_weekday > 4.500 and ev_input_promo_days_last7 > 3.500 and purchase_cart_ratio <= 0.243 and cal_target_weekday <= 5.500
+    THEN (1 + forecast) = (1 + last week) x 2.22   [logratio +0.799]
+    189 training windows (1.6%), depth 5
+12. IF cart_view_ratio <= 0.024 and purchase_last7_avg <= 0.212 and purchase_last14_total > 0.414 and views_last7_total > 461.487 and cart_last7_total <= 34.496
+    THEN (1 + forecast) = (1 + last week) x 2.30   [logratio +0.832]
+    155 training windows (1.3%), depth 5

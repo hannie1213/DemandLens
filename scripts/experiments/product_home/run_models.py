@@ -243,7 +243,7 @@ def main():
     T = []
     for mo in tune_models:
         best = order[order.model == mo].iloc[0]
-        for e in ("none", "input", "all"):
+        for e in ("none", "input"):
             if e == "input":
                 jobs = [(int(best.lookback), mo, best.target, e, p) for p in grid(TUNING_GRIDS[mo])]
             else:

@@ -83,7 +83,7 @@ One cell is one category over one seven-day window; the unit is a purchase event
 
 ## Experiment design
 
-Each controlled arm changes exactly one switch on the base configuration and is otherwise identical: product-home source, eligible candidate set, linear model, log-ratio target, input-window events, behavioural features on, category identity off, lookback seven, seed 42. Every arm is trained once and scored on the validation grid; deltas are taken against the first arm of its own experiment.
+Each controlled arm changes exactly one switch on the base configuration and is otherwise identical. The base configuration is the final configuration: product-home source, eligible candidate set, linear model, relative target, shrink weight 0.4 towards last week, input-window events, behavioural features on, category identity off, lookback seven, seed 42. Every arm is trained once, on windows whose target ends before the first validation origin, and scored on the validation grid; deltas are taken against the first arm of its own experiment. The model selection behind E1 refits at every validation origin instead, so the two blocks are not one series (see the update of 6 December below).
 
 | ID | Question | Switch | Arms |
 |---|---|---|---|
@@ -92,15 +92,29 @@ Each controlled arm changes exactly one switch on the base configuration and is 
 | E3 | Does category identity help beyond category-level history? | use_category | without_category versus with_category |
 | E4 | Which lookback is adequate? | lookback | 7, 14 and 28, compared on their common sample |
 | E5 | Where does the error sit? | not an ablation | Per-category table over all 427 categories |
-| E7 | Does the target transform matter? | target | raw versus logratio |
+| E7 | Does the target transform matter? | target | raw versus relative |
 
 E6 covers hyperparameter tuning and belongs to M5, so it is not repeated here. E4 reports n_available per arm next to the clamped common sample, because a longer lookback leaves fewer origins available and the comparison must not hide that. E1 reports the configuration name of every entry rather than pooling differently configured models.
 
-E3 exercises identity only for the 299 fitted categories: a held-out category carries no identity the model could have learned, so the arm asks whether seen categories are better served by their own offsets. It runs on the base configuration, which is a plain linear model, so what it measures is 299 identity columns fitted on 2,989 rows, not the value of category identity in general.
+E3 exercises identity only for the 299 fitted categories: a held-out category carries no identity the model could have learned, so the arm asks whether seen categories are better served by their own offsets. It runs on the base configuration, an unpenalised linear model shrunk towards last week, so what it measures is 299 identity columns fitted on 11,960 training windows, not the value of category identity in general.
 
 Error analysis and interpretation follow the same grid. Errors are grouped by weekday and by category size; size bands use the fixed edges 1, 10, 100 and 1000 purchases applied to each category's mean weekly level, so a bucket is set by the scale of the category rather than by how many categories fall into it. The weekday table collapses to a single row because the grid fixes every origin on a Saturday and every target on a Sunday, which is itself the answer. Prediction intervals leave one origin out: residual quantiles come from the remaining origins and coverage is measured on the held-out one, repeated over all origins. The band is the residual quantile of the same rows, so its in-sample coverage equals the nominal level by construction; that column is not reported, only the held-out coverage. Interpretation uses permutation importance on a fixed sample of 800 rows with seed 42, and the rules of the fitted decision tree, which is fitted on training windows only, with thresholds returned to count units.
 
 Freeze status. These sections are supplied by M6 and describe code that has already run on the validation grid. M1 merges them with the M3 part and decides the freeze; no test result, final count or conclusion is asserted here.
+
+## Update of 6 December 2026
+
+The final configuration and the event definition changed after the audit below, so the M6 tables were regenerated.
+
+- **Event labels are causal.** Since 4 December `detect_site_events` compares each day with the median of the previous 15 days, shifted by one day, so a label uses only earlier days. The centred-window issue described in the audit no longer exists in the code.
+- **The `all` event set is out of model selection.** `run_models.py` no longer tunes with `events="all"` and `run_shrink.py` drops any `all` configuration before choosing per-family candidates. `EVENT_SETS["all"]` still exists for explicit experiments, but no table in `reports/` uses it. LightGBM's selected configuration is now `lgbm_raw_L14_input`. The final choice did not change: linear regression, relative target, lookback 7, shrink weight 0.4, and `models/final_model.joblib` is byte-for-byte identical.
+- **The base arm is the final configuration.** E2, E3, E4 and E7 now change one switch on linear, relative target, shrink 0.4; E7 compares raw with relative. Permutation importance uses the same base without shrinkage, and the decision-tree rules keep the log-ratio target so that leaf values remain multipliers.
+- **Validation and test were scored again.** Validation tables in `reports/tables/`, test tables in `reports/tables/test/`, `models/metrics.json`, the interval coverage table and the per-origin stability table `reports/tables/stability_by_origin.csv` (produced by `reports/experiment_logs/m6/stability_by_origin.py`). The test grid was rescored once because the protocol changed; the earlier test numbers (final 299.79, +7.18%) belong to the superseded configuration.
+- **Two fitting schemes.** The same final configuration scores 88.31 on validation when it is refit at every origin (E1) and 236.76 when it is fitted once on targets before 30 November (base arm of E2–E7), against 108.58 for baseline A. Ablation deltas are comparable with each other but not with E1.
+
+Headline after the update: validation MAE 88.31 against 108.58 for baseline A (+18.67%), test MAE 298.73 against 322.98 (+7.51%). The gain is unstable: the test week from 2 February is 88.9% worse than baseline A, and on the two-month robustness check the final model is 9.9% worse on seen categories. The random forest with a log-ratio target, lookback 28 and shrink 0.1 is the steadier reference (validation +0.8%, test +3.5%, worst week −9.2%).
+
+The audit note below is kept as the record of the earlier configuration (linear, log-ratio target, shrink 0.1, centred labels). Its numbers, and `audit_checks.py`, describe that state and are not reproduced by the current code.
 
 ## Post-freeze audit note
 
@@ -139,7 +153,7 @@ The target is a log-ratio, so one unit of residual in log space multiplies the f
 
 ### Deployment artefact versus evaluated configuration
 
-`models/model_card.json` records `training_period.target_end` 2020-02-29 and 37,076 training windows: the artefact behind the product home is refitted on the full five months, validation and test weeks included, and its event table contains dates such as 2020-02-12 … 2020-02-17 produced by the centred window. The evaluated configuration is the same family fitted only on windows whose target ends before 2019-11-30. The validation MAE of 104.96 therefore describes the evaluated fit and not the deployed one, and the deployed model's own error is not measured anywhere in this document. Refitting on all available data is the right choice for a live product; the two must not be reported as one number.
+`models/model_card.json` records `training_period.target_end` 2020-02-29 and 37,076 training windows: the artefact behind the product home is refitted on the full five months, validation and test weeks included, and its event table contains dates such as 2020-02-12 … 2020-02-17 produced by the centred window. The evaluated configuration is the same family fitted only on windows whose target ends before 2019-11-30. The validation MAE of the final model (104.96 at the time of the audit, 88.31 after the update of 6 December) therefore describes the evaluated fit and not the deployed one, and the deployed model's own error is not measured anywhere in this document. Refitting on all available data is the right choice for a live product; the two must not be reported as one number.
 
 ### Reproduction
 
