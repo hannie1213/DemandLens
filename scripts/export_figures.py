@@ -43,15 +43,17 @@ GREEN = "#2E8B57"
 GREY = "#7F7F7F"
 LIGHT = "#B8B8B8"
 DPI = 130
+SERIF = {"font.family": "serif", "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
+         "font.size": 12, "axes.titlesize": 13, "legend.fontsize": 12, "mathtext.fontset": "stix"}
 
 E1_FILE = "e1_model_comparison.csv"
 E5_FILE = "e5_category_errors.csv"
 IMPORTANCE_FILE = "feature_importance.csv"
 WEEKLY_FILE = "weekly_regime.csv"
 WEEKLY_SERIES = (  # (column, E1 label, legend, colour), in bar order; colours validated for colour blindness
-    ("weekly_avg", "B_L28", "4-week average", "#f47230"),
-    ("unshrunk", "cat", "CatBoost, no shrinkage", "#00b894"),
-    ("final", "final", "Final model", "#257de0"),
+    ("weekly_avg", "B_L28", "Baseline B (28-day average)", "#f47230"),
+    ("unshrunk", "cat", "CatBoost (unshrunk)", "#00b894"),
+    ("final", "final", "Final model (w = 0.2)", "#257de0"),
 )
 
 
@@ -105,6 +107,11 @@ def fig_weekly_regime(table, out):
     x = np.arange(len(t)) + np.where(t["split"] == "test", 0.6, 0.0)
     width, gap = 0.24, 0.02
 
+    with plt.rc_context(SERIF):
+        _draw_weekly_regime(t, x, width, gap, out)
+
+
+def _draw_weekly_regime(t, x, width, gap, out):
     fig, ax = plt.subplots(figsize=(10, 4.8))
     for i, (column, _, name, color) in enumerate(WEEKLY_SERIES):
         ax.bar(x + (i - 1) * (width + gap), np.log2(t[f"{column}_error_ratio"]), width,
@@ -122,11 +129,11 @@ def fig_weekly_regime(table, out):
         ax.spines[side].set_visible(False)
     ax.tick_params(length=0)
 
-    ax.set_title("Weekly error relative to ‘same as last week’ (seen categories)", loc="left")
-    ax.set_xlabel("Forecast week (December–January: validation, February: test)")
-    ax.set_ylabel("Error relative to ‘same as last week’ (log scale)")
+    ax.set_title("Weekly MAE relative to baseline A, seen categories", loc="left")
+    ax.set_xlabel("Forecast window start (December to January: validation; February: test)")
+    ax.set_ylabel("MAE / MAE of baseline A (log scale)")
     ax.legend(loc="upper left", ncol=3, frameon=False)
-    fig.savefig(out / "weekly_regime.png", dpi=DPI, bbox_inches="tight")
+    fig.savefig(out / "weekly_regime.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 
