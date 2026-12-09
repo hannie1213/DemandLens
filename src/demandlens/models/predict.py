@@ -80,6 +80,24 @@ class Predictor:
     def _uses_events(self):
         return any(c in EVENT_FEATURES for c in self.feature_cols)
 
+    def _uses_calendar(self):
+        return "ev_target_promo_days" in self.feature_cols
+
+    def _week_weight(self, row, fallback):
+        rule = self.card.get("promo_weeks")
+        if not rule:
+            return None, None
+        k = int(rule["min_days"])
+        if row.get("ev_target_promo_days", 0) >= k or row.get("ev_input_promo_days_last7", 0) >= k:
+            return "promo", float(rule["shrink_weight"])
+        return "normal", 0.0 if fallback else float(self.card["shrink_weight"])
+
+    def _blend(self, x, weight):
+        inner = getattr(self.model, "regressor_", self.model)
+        base = float(x[getattr(self.model, "scale_column", "purchase_last7_total")].iloc[0])
+        raw = float(np.clip(inner.predict(x)[0], 0, None))
+        return max(base + weight * (raw - base), 0.0)
+
     def _promo_days(self, df, promo_days):
         if promo_days is not None:
             days = {pd.Timestamp(d).date().isoformat() for d in promo_days}
@@ -134,7 +152,7 @@ class Predictor:
                 notes.append("promo_days_unknown")
         return notes
 
-    def predict(self, history_df, promo_days=None):
+    def predict(self, history_df, promo_days=None, fallback=False):
         df = self._prepare(history_df)
         promo, unknown = (set(), set())
         if self._uses_events():
@@ -151,7 +169,11 @@ class Predictor:
             if self._uses_events():
                 row = add_event_features([row], {"promo_days": sorted(promo)})[0]
             x = pd.DataFrame([{c: float(row[c]) for c in self.feature_cols}], columns=self.feature_cols)
-            forecast = float(np.clip(self.model.predict(x)[0], 0, None))
+            week_type, weight = self._week_weight(row, fallback)
+            if weight is None:
+                forecast = float(np.clip(self.model.predict(x)[0], 0, None))
+            else:
+                forecast = self._blend(x, weight)
             result[cid] = {
                 "forecast": forecast,
                 "baseline_last_week": float(last_week([window], daily)[0]),
@@ -160,7 +182,32 @@ class Predictor:
                 "target_end_date": window["target_end_date"],
                 "warnings": self._warnings(cid, row, window, unknown),
             }
+            if weight is not None:
+                result[cid]["week_type"] = week_type
+                result[cid]["shrink_weight"] = weight
+                normal = float(self.card["shrink_weight"]) if week_type == "normal" else weight
+                result[cid]["model_forecast"] = self._blend(x, normal)
+            if self._uses_calendar() and promo_days is None:
+                result[cid]["warnings"].append("promo_calendar_missing")
         return result
+
+
+def check_fallback(records, card):
+    rule = card.get("fallback") or {}
+    n = int(rule.get("weeks", 4))
+    threshold = float(rule.get("threshold", 1.1))
+    df = pd.DataFrame(records)
+    if df.empty:
+        return {"weeks": [], "ratio": None, "fallback": False}
+    if "week_type" in df.columns:
+        df = df[df["week_type"] == "normal"]
+    forecast = "model_forecast" if "model_forecast" in df.columns else "forecast"
+    weeks = sorted(df["target_start_date"].astype(str).unique())[-n:]
+    q = df[df["target_start_date"].astype(str).isin(weeks)]
+    model_err = float((q["actual"] - q[forecast]).abs().sum())
+    base_err = float((q["actual"] - q["baseline_last_week"]).abs().sum())
+    ratio = model_err / base_err if base_err else (float("inf") if model_err else 1.0)
+    return {"weeks": weeks, "ratio": ratio, "fallback": len(weeks) == n and ratio > threshold}
 
 
 def save_model(model, card, model_path, card_path=None):

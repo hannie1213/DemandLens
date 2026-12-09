@@ -62,6 +62,20 @@ modelling:
   n_jobs: 8
   model_path: models/final_model.joblib
 
+production:
+  model_path: models/production_model.joblib
+  card_path: models/production_model_card.json
+  model: linear
+  target: logratio
+  lookback: 14
+  events: all
+  shrink_weight: 0.2
+  promo_shrink_weight: 0.5
+  promo_week_min_days: 3
+  fallback_weeks: 4
+  fallback_threshold: 1.1
+  backtest_table: reports/tables/product_home/production_backtest.csv
+
 # Robustness check: the same protocol on the original, unmodified Oct-Nov 2019 table
 # (run_models.py --profile two_month). Only 61 days, so lookback 28 is dropped. The test
 # weeks (17-30 Nov) contain the largest promotion of the period; the 15 Nov outage falls

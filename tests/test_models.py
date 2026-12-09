@@ -9,7 +9,7 @@ from demandlens.features.build_features import build_features, feature_columns
 from demandlens.features.events import add_event_features
 from demandlens.features.windows import make_windows
 from demandlens.models.baselines import last_week, weekly_average
-from demandlens.models.predict import load_model, save_model
+from demandlens.models.predict import check_fallback, load_model, save_model
 from demandlens.models.registry import MODEL_NAMES, RelativeTargetRegressor, get_model
 from demandlens.models.train import load_project_config, train_and_predict
 
@@ -247,6 +247,89 @@ def test_predictor_weekly_average_uses_up_to_four_weeks(tmp_path):
     assert predictor.predict(_history("2020-05-01", 13), promo_days=[])["1"]["baseline_weekly_average"] is None
     gap = _history("2020-05-01", 28).drop(index=10)
     assert predictor.predict(gap, promo_days=[])["1"]["baseline_weekly_average"] == pytest.approx(gap.tail(14)["purchase"].sum() / 2)
+
+
+def _calendar_predictor(tmp_path, promo_weight=0.5, name="production_model.joblib"):
+    daily = _daily(n_days=60)
+    windows, _ = make_windows(daily, 7, 7, 1)
+    cfg = {"daily_rows": daily, "category_ids": []}
+    rows = add_event_features(build_features(windows, cfg, True, False), {"promo_days": []})
+    cols = feature_columns(cfg, True, False) + ["ev_target_promo_days", "ev_input_promo_days_last7"]
+    for i, r in enumerate(rows):
+        r["ev_target_promo_days"] = i % 5
+        r["ev_input_promo_days_last7"] = (i + 2) % 5
+    x = pd.DataFrame([{c: float(r[c]) for c in cols} for r in rows], columns=cols)
+    y = [float(r["y"]) + 30 * r["ev_target_promo_days"] for r in rows]
+    model = get_model("linear", None, cols, "raw", shrink=0.2).fit(x, y)
+    card = {
+        "lookback_days": 7, "horizon_days": 7, "features": cols, "training_categories": [],
+        "holidays": [], "use_behavior": True, "use_category": False,
+        "events": {"promo_days": []},
+        "training_period": {"input_start": "2019-10-01", "target_end": "2019-11-30"},
+        "training_range": {"purchase_last7_total": [0, 1e9]},
+        "shrink_weight": 0.2,
+        "promo_weeks": {"min_days": 3, "shrink_weight": promo_weight},
+        "fallback": {"weeks": 2, "threshold": 1.1},
+    }
+    save_model(model, card, tmp_path / name, tmp_path / name.replace(".joblib", "_card.json"))
+    return load_model(tmp_path / name, tmp_path / name.replace(".joblib", "_card.json"))
+
+
+def test_production_predictor_uses_promo_weight_in_promo_weeks(tmp_path):
+    predictor = _calendar_predictor(tmp_path)
+    raw = _calendar_predictor(tmp_path, promo_weight=1.0, name="raw_model.joblib")
+    hist = _history("2020-05-01", 14)
+    calendar = ["2020-05-15", "2020-05-16", "2020-05-17"]
+    promo = predictor.predict(hist, promo_days=calendar)["1"]
+    normal = predictor.predict(hist, promo_days=[])["1"]
+    base = promo["baseline_last_week"]
+    assert promo["week_type"] == "promo" and promo["shrink_weight"] == 0.5
+    assert normal["week_type"] == "normal" and normal["shrink_weight"] == 0.2
+    expected = base + 0.5 * (raw.predict(hist, promo_days=calendar)["1"]["forecast"] - base)
+    assert promo["forecast"] == pytest.approx(max(expected, 0.0))
+    assert normal["model_forecast"] == pytest.approx(normal["forecast"])
+
+
+def test_production_predictor_counts_promo_just_ended_as_promo_week(tmp_path):
+    predictor = _calendar_predictor(tmp_path)
+    got = predictor.predict(_history("2020-05-01", 14), promo_days=["2020-05-10", "2020-05-11", "2020-05-12"])["1"]
+    assert got["week_type"] == "promo"
+    assert predictor.predict(_history("2020-05-01", 14), promo_days=["2020-05-12", "2020-05-15"])["1"]["week_type"] == "normal"
+
+
+def test_production_fallback_applies_to_normal_weeks_only(tmp_path):
+    predictor = _calendar_predictor(tmp_path)
+    hist = _history("2020-05-01", 14)
+    calendar = ["2020-05-15", "2020-05-16", "2020-05-17"]
+    normal = predictor.predict(hist, promo_days=[], fallback=True)["1"]
+    assert normal["forecast"] == pytest.approx(normal["baseline_last_week"])
+    assert normal["shrink_weight"] == 0.0
+    assert normal["model_forecast"] == pytest.approx(predictor.predict(hist, promo_days=[])["1"]["forecast"])
+    promo = predictor.predict(hist, promo_days=calendar, fallback=True)["1"]
+    assert promo["forecast"] == pytest.approx(predictor.predict(hist, promo_days=calendar)["1"]["forecast"])
+
+
+def test_production_predictor_warns_without_promo_calendar(tmp_path):
+    predictor = _calendar_predictor(tmp_path)
+    assert "promo_calendar_missing" in predictor.predict(_history("2020-05-01", 14))["1"]["warnings"]
+    assert "promo_calendar_missing" not in predictor.predict(_history("2020-05-01", 14), promo_days=[])["1"]["warnings"]
+    assert "promo_calendar_missing" not in _promo_predictor(tmp_path).predict(_history("2020-05-01", 14))["1"]["warnings"]
+
+
+def test_check_fallback_ignores_promo_weeks():
+    card = {"fallback": {"weeks": 2, "threshold": 1.1}}
+
+    def rec(week, kind, forecast, actual=100.0, base=90.0):
+        return {"target_start_date": week, "week_type": kind, "actual": actual, "forecast": forecast, "baseline_last_week": base}
+
+    calm = [rec("2020-05-01", "normal", 95), rec("2020-05-08", "promo", 400), rec("2020-05-15", "normal", 98)]
+    got = check_fallback(calm, card)
+    assert got["weeks"] == ["2020-05-01", "2020-05-15"] and not got["fallback"]
+    bad = [rec("2020-05-01", "normal", 130), rec("2020-05-08", "promo", 100), rec("2020-05-15", "normal", 125)]
+    assert check_fallback(bad, card)["fallback"]
+    assert not check_fallback(bad[:2], card)["fallback"]
+    shielded = [dict(r, forecast=r["baseline_last_week"], model_forecast=r["forecast"]) for r in bad]
+    assert check_fallback(shielded, card)["fallback"]
 
 
 def test_product_home_engine_trains_on_seen_categories_only():

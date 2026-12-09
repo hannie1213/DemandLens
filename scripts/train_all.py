@@ -22,6 +22,7 @@ def main() -> int:
     if not args.skip_comparison:
         run(EXP / "run_models.py")
     run(EXP / "run_shrink.py")
+    run(EXP / "run_production.py")
     return 0
 
 

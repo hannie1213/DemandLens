@@ -40,6 +40,20 @@ for category, result in forecasts.items():
     print(category, result["forecast"], result["baseline_last_week"], result["warnings"])
 ```
 
+### With a promotion calendar
+
+`models/production_model.joblib` also uses the promotion days of the coming week, which the merchant supplies in advance. In a normal week the forecast moves a fifth of the way from last week's purchases towards the model's estimate; in a week with at least three promotion days, or the week right after one, it moves halfway. Pass every promotion day, past and planned, as `promo_days`; without it each forecast carries a `promo_calendar_missing` warning.
+
+```python
+from demandlens.models.predict import check_fallback, load_model
+
+model = load_model("models/production_model.joblib", "models/production_model_card.json")
+check = check_fallback(past_results, model.card)
+forecasts = model.predict(history, promo_days=calendar, fallback=check["fallback"])
+```
+
+`check_fallback` looks at normal weeks only. When the model's error over the last four normal weeks is more than 1.1 times that of last week's purchases, normal weeks fall back to last week's purchases until the model is retrained; promotion weeks keep the calendar model. `past_results` needs the columns `target_start_date`, `week_type`, `actual`, `baseline_last_week` and `model_forecast` (or `forecast`) from earlier runs. `scripts/experiments/product_home/run_production.py` retrains this model and writes its 11-week backtest to `reports/tables/product_home/production_backtest.csv`.
+
 ### Input
 
 One row per category and day:
@@ -104,7 +118,7 @@ config/          dataset, split and modelling settings
 data/processed/  daily tables, category names, feature tables
 src/demandlens/  data preparation, features, models, evaluation
 scripts/         pipeline entry points
-models/          the trained model and its description (model_card.json)
+models/          the report's final model (model_card.json) and the production model (production_model_card.json)
 reports/         result tables, predictions, figures, experiment logs
 notebooks/       step-by-step walkthroughs, from raw data to models
 docs/            method write-ups and dictionaries
